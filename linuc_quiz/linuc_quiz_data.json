@@ -1,0 +1,1372 @@
+[
+  {
+    "id": 1,
+    "theme": "システムコールの制御",
+    "question": "seccompを「strict」モードで有効化した場合、プロセスが呼び出せるシステムコールとして許可されるのはどれですか？",
+    "correct_count": 1,
+    "choices": [
+      {"label": "A", "text": "read, write, exit, sigreturn のみ"},
+      {"label": "B", "text": "BPFフィルタで個別に許可された任意のシステムコール"},
+      {"label": "C", "text": "root権限を持つプロセスが呼び出す全てのシステムコール"}
+    ],
+    "correct_answers": ["A"],
+    "explanation": "SECCOMP_MODE_STRICT では read/write/exit/sigreturn の4つのみが許可されます。BPFフィルタで細かく許可するのは SECCOMP_MODE_FILTER（B）であり、root権限でも制限は免除されません（C）。",
+    "sub_questions": [
+      {
+        "target_wrong_choice": "BPFフィルタで個別に許可された任意のシステムコール",
+        "question": "SECCOMP_MODE_FILTERモードの説明として正しいものはどれですか？",
+        "choices": [
+          {"label": "A", "text": "BPFフィルタで許可するシステムコールをきめ細かく定義できる"},
+          {"label": "B", "text": "strictモードと全く同じ制限が適用される"},
+          {"label": "C", "text": "全てのシステムコールを無条件に禁止する"}
+        ],
+        "correct_answers": ["A"],
+        "explanation": "SECCOMP_MODE_FILTERはBPFプログラムによって、システムコールごとに許可・拒否・エラー返却などを柔軟に定義できるモードです。"
+      },
+      {
+        "target_wrong_choice": "root権限を持つプロセスが呼び出す全てのシステムコール",
+        "question": "seccompの制限は、プロセスの実行ユーザー権限（root権限を含む）によって免除されることがありますか？",
+        "choices": [
+          {"label": "A", "text": "root権限であっても免除されず、全プロセスに共通して適用される"},
+          {"label": "B", "text": "root権限があれば常に免除される"},
+          {"label": "C", "text": "UID 0のプロセスのみ有効化される"}
+        ],
+        "correct_answers": ["A"],
+        "explanation": "seccompはUIDに関係なく、フィルタが設定されたプロセス（およびその子プロセス）に一律に適用されます。"
+      }
+    ]
+  },
+  {
+    "id": 2,
+    "theme": "システムコールの制御",
+    "question": "eBPFの主な用途として適切な組み合わせはどれですか？",
+    "correct_count": 1,
+    "choices": [
+      {"label": "A", "text": "ネットワークパケットのフィルタリング、システムコールのトレース、パフォーマンス分析"},
+      {"label": "B", "text": "ディスクの物理フォーマットとパーティション作成"},
+      {"label": "C", "text": "X Window Systemの描画処理の高速化"}
+    ],
+    "correct_answers": ["A"],
+    "explanation": "eBPFはカーネル内で安全にプログラムを実行できる仕組みで、ネットワーク処理、トレーシング、パフォーマンス分析、セキュリティ監視などに広く使われます。",
+    "sub_questions": [
+      {
+        "target_wrong_choice": "ディスクの物理フォーマットとパーティション作成",
+        "question": "ディスクのパーティション作成や初期化を行うために一般的に使われるコマンドはどれですか？",
+        "choices": [
+          {"label": "A", "text": "fdisk や parted"},
+          {"label": "B", "text": "bpftool"},
+          {"label": "C", "text": "auditctl"}
+        ],
+        "correct_answers": ["A"],
+        "explanation": "ディスクのパーティション操作は fdisk、parted、gdisk などのツールで行います。bpftoolはeBPFプログラムの管理ツール、auditctlは監査ルールの管理ツールです。"
+      },
+      {
+        "target_wrong_choice": "X Window Systemの描画処理の高速化",
+        "question": "実際にディスプレイの描画アクセラレーションに関与するものとして正しいものはどれですか？",
+        "choices": [
+          {"label": "A", "text": "GPU（グラフィックドライバ）とXの拡張機能（DRIなど）"},
+          {"label": "B", "text": "eBPFのJITコンパイラ"},
+          {"label": "C", "text": "seccompフィルタ"}
+        ],
+        "correct_answers": ["A"],
+        "explanation": "描画の高速化はGPUドライバやDRI/DRM等のグラフィックスサブシステムが担っており、eBPFやseccompとは直接関係がありません。"
+      }
+    ]
+  },
+  {
+    "id": 3,
+    "theme": "システムコールの制御",
+    "question": "systemdのユニットファイルで、特定のシステムコールのみを許可し、それ以外を拒否したい場合に使用するディレクティブはどれですか？",
+    "correct_count": 1,
+    "choices": [
+      {"label": "A", "text": "SystemCallFilter="},
+      {"label": "B", "text": "CapabilityBoundingSet="},
+      {"label": "C", "text": "ProtectSystem="}
+    ],
+    "correct_answers": ["A"],
+    "explanation": "SystemCallFilter= はseccompベースのシステムコールフィルタをsystemdユニットに設定するディレクティブです。",
+    "sub_questions": [
+      {
+        "target_wrong_choice": "CapabilityBoundingSet=",
+        "question": "CapabilityBoundingSet=ディレクティブの役割として正しいものはどれですか？",
+        "choices": [
+          {"label": "A", "text": "プロセスに許可するLinux Capabilitiesの上限集合を制限する"},
+          {"label": "B", "text": "許可するシステムコールの集合を制限する"},
+          {"label": "C", "text": "ファイルシステムを読み取り専用にする"}
+        ],
+        "correct_answers": ["A"],
+        "explanation": "CapabilityBoundingSet=は、サービスが保持できるLinux Capabilitiesの上限を制限するディレクティブです。"
+      },
+      {
+        "target_wrong_choice": "ProtectSystem=",
+        "question": "ProtectSystem=ディレクティブの役割として正しいものはどれですか？",
+        "choices": [
+          {"label": "A", "text": "/usrなどのシステム領域を読み取り専用にしてサービスから保護する"},
+          {"label": "B", "text": "使用可能なシステムコールを制限する"},
+          {"label": "C", "text": "プロセスのCapabilitiesを制限する"}
+        ],
+        "correct_answers": ["A"],
+        "explanation": "ProtectSystem=は、サービスから見た/usrや/boot等のシステム領域を読み取り専用（またはフル読み取り専用）にする設定です。"
+      }
+    ]
+  },
+  {
+    "id": 4,
+    "theme": "システムコールの制御",
+    "question": "seccompの動作モードとして実在するものを2つ選びなさい。",
+    "correct_count": 2,
+    "choices": [
+      {"label": "A", "text": "SECCOMP_MODE_STRICT"},
+      {"label": "B", "text": "SECCOMP_MODE_FILTER"},
+      {"label": "C", "text": "SECCOMP_MODE_PERMISSIVE"}
+    ],
+    "correct_answers": ["A", "B"],
+    "explanation": "seccompにはDISABLED・STRICT・FILTERの3モードが存在しますが、「PERMISSIVE」というモードはseccompには存在しません（SELinuxやAppArmorで使われる用語です）。",
+    "sub_questions": [
+      {
+        "target_wrong_choice": "SECCOMP_MODE_PERMISSIVE",
+        "question": "「permissive」という動作モード名が実際に使われているセキュリティ機構はどれですか？",
+        "choices": [
+          {"label": "A", "text": "SELinuxおよびAppArmor"},
+          {"label": "B", "text": "seccomp"},
+          {"label": "C", "text": "Linux Capabilities"}
+        ],
+        "correct_answers": ["A"],
+        "explanation": "permissive（警告のみで拒否しない）モードはSELinuxとAppArmorに存在する概念で、seccompやCapabilitiesにはこの名称のモードはありません。"
+      }
+    ]
+  },
+  {
+    "id": 5,
+    "theme": "システムコールの制御",
+    "question": "C言語プログラムからseccompを有効化する際、prctl()システムコールに指定するオプションはどれですか？",
+    "correct_count": 1,
+    "choices": [
+      {"label": "A", "text": "PR_SET_SECCOMP"},
+      {"label": "B", "text": "PR_SET_DUMPABLE"},
+      {"label": "C", "text": "PR_SET_NAME"}
+    ],
+    "correct_answers": ["A"],
+    "explanation": "prctl(PR_SET_SECCOMP, ...) を呼び出すことで、strictモードやfilterモードのseccompを有効化できます。",
+    "sub_questions": [
+      {
+        "target_wrong_choice": "PR_SET_DUMPABLE",
+        "question": "PR_SET_DUMPABLEオプションの役割として正しいものはどれですか？",
+        "choices": [
+          {"label": "A", "text": "プロセスがコアダンプを生成可能かどうかを制御する"},
+          {"label": "B", "text": "seccompフィルタを有効化する"},
+          {"label": "C", "text": "プロセス名を設定する"}
+        ],
+        "correct_answers": ["A"],
+        "explanation": "PR_SET_DUMPABLEは、プロセスがクラッシュ時にコアダンプを出力できるかどうかを制御するフラグです。"
+      },
+      {
+        "target_wrong_choice": "PR_SET_NAME",
+        "question": "PR_SET_NAMEオプションの役割として正しいものはどれですか？",
+        "choices": [
+          {"label": "A", "text": "呼び出したスレッドの名前を設定する"},
+          {"label": "B", "text": "seccompを有効化する"},
+          {"label": "C", "text": "プロセスのコアダンプ生成を制御する"}
+        ],
+        "correct_answers": ["A"],
+        "explanation": "PR_SET_NAMEは、呼び出しスレッドに人間が識別しやすい名前（最大15文字）を設定するオプションです。"
+      }
+    ]
+  },
+  {
+    "id": 6,
+    "theme": "システムコールの制御",
+    "question": "実行中プロセスのseccomp状態を確認するために参照できるファイルと項目の組み合わせはどれですか？",
+    "correct_count": 1,
+    "choices": [
+      {"label": "A", "text": "/proc/[pid]/status の Seccomp: フィールド"},
+      {"label": "B", "text": "/proc/[pid]/status の State: フィールド"},
+      {"label": "C", "text": "/proc/[pid]/cmdline"}
+    ],
+    "correct_answers": ["A"],
+    "explanation": "/proc/[pid]/status の Seccomp: フィールドには0（disabled）、1（strict）、2（filter）のいずれかの値が表示されます。",
+    "sub_questions": [
+      {
+        "target_wrong_choice": "/proc/[pid]/status の State: フィールド",
+        "question": "/proc/[pid]/status の State: フィールドが示す情報として正しいものはどれですか？",
+        "choices": [
+          {"label": "A", "text": "プロセスの実行状態（実行中・スリープ中など）"},
+          {"label": "B", "text": "seccompの適用モード"},
+          {"label": "C", "text": "使用中のCapabilities"}
+        ],
+        "correct_answers": ["A"],
+        "explanation": "State: フィールドはプロセスの実行状態（R:実行中、S:割り込み可能なスリープ、Z:ゾンビ、など）を表します。"
+      },
+      {
+        "target_wrong_choice": "/proc/[pid]/cmdline",
+        "question": "/proc/[pid]/cmdline から取得できる情報として正しいものはどれですか？",
+        "choices": [
+          {"label": "A", "text": "プロセス起動時のコマンドライン引数"},
+          {"label": "B", "text": "seccompの適用モード"},
+          {"label": "C", "text": "プロセスの実効Capabilities"}
+        ],
+        "correct_answers": ["A"],
+        "explanation": "/proc/[pid]/cmdlineには、そのプロセスが起動された際のコマンドライン引数がNULL区切りで格納されています。"
+      }
+    ]
+  },
+  {
+    "id": 7,
+    "theme": "システムコールの制御",
+    "question": "Dockerコンテナのseccomp設定について、正しい記述を2つ選びなさい。",
+    "correct_count": 2,
+    "choices": [
+      {"label": "A", "text": "--security-opt seccomp=unconfined でseccompフィルタを無効化できる"},
+      {"label": "B", "text": "--security-opt seccomp=profile.json でカスタムプロファイルを指定できる"},
+      {"label": "C", "text": "--cap-add=ALL でseccompフィルタを無効化できる"}
+    ],
+    "correct_answers": ["A", "B"],
+    "explanation": "--security-opt seccomp= オプションでプロファイルの指定や無効化（unconfined）が行えます。--cap-add はLinux Capabilitiesの付与であり、seccompの設定とは無関係です。",
+    "sub_questions": [
+      {
+        "target_wrong_choice": "--cap-add=ALL でseccompフィルタを無効化できる",
+        "question": "--cap-add=ALLオプションの実際の効果として正しいものはどれですか？",
+        "choices": [
+          {"label": "A", "text": "コンテナに全てのLinux Capabilitiesを付与する（seccompとは無関係）"},
+          {"label": "B", "text": "seccompフィルタを完全に無効化する"},
+          {"label": "C", "text": "AppArmorプロファイルを無効化する"}
+        ],
+        "correct_answers": ["A"],
+        "explanation": "--cap-addはLinux Capabilitiesの付与に関するオプションで、seccompやAppArmorの設定には影響しません。"
+      }
+    ]
+  },
+  {
+    "id": 8,
+    "theme": "AppArmorによる強制アクセス制御",
+    "question": "AppArmorプロファイルを「complain」モードに設定した場合の動作として正しいものはどれですか？",
+    "correct_count": 1,
+    "choices": [
+      {"label": "A", "text": "プロファイル違反をログに記録するが、アクセス自体は許可（ブロックしない）"},
+      {"label": "B", "text": "プロファイル違反のアクセスを全てブロックし、ログにも記録する"},
+      {"label": "C", "text": "プロファイルを完全に無効化し、対象プログラムを無制限に実行させる"}
+    ],
+    "correct_answers": ["A"],
+    "explanation": "complainモードは違反をログに記録するだけで実際のアクセス制限は行いません。ブロックまで行うのはenforceモード（B）、無効化はdisable（C）です。",
+    "sub_questions": [
+      {
+        "target_wrong_choice": "プロファイル違反のアクセスを全てブロックし、ログにも記録する",
+        "question": "違反アクセスをブロックしログにも記録する、AppArmorの正式なモード名はどれですか？",
+        "choices": [
+          {"label": "A", "text": "enforceモード"},
+          {"label": "B", "text": "complainモード"},
+          {"label": "C", "text": "disableモード"}
+        ],
+        "correct_answers": ["A"],
+        "explanation": "enforceモードは、プロファイルに違反するアクセスを実際にブロックし、同時にログへ記録します。"
+      },
+      {
+        "target_wrong_choice": "プロファイルを完全に無効化し、対象プログラムを無制限に実行させる",
+        "question": "AppArmorプロファイルを完全に無効化（unconfined）にするコマンドはどれですか？",
+        "choices": [
+          {"label": "A", "text": "aa-disable"},
+          {"label": "B", "text": "aa-complain"},
+          {"label": "C", "text": "aa-enforce"}
+        ],
+        "correct_answers": ["A"],
+        "explanation": "aa-disableコマンドは、指定したプロファイルをロードせず、対象プログラムを無制限（unconfined）の状態にします。"
+      }
+    ]
+  },
+  {
+    "id": 9,
+    "theme": "AppArmorによる強制アクセス制御",
+    "question": "特定のAppArmorプロファイルをenforceモードに切り替えるコマンドはどれですか？",
+    "correct_count": 1,
+    "choices": [
+      {"label": "A", "text": "aa-enforce /etc/apparmor.d/プロファイル名"},
+      {"label": "B", "text": "aa-complain /etc/apparmor.d/プロファイル名"},
+      {"label": "C", "text": "aa-status /etc/apparmor.d/プロファイル名"}
+    ],
+    "correct_answers": ["A"],
+    "explanation": "aa-enforceコマンドで、指定したプロファイルをenforce（強制適用）モードに切り替えられます。",
+    "sub_questions": [
+      {
+        "target_wrong_choice": "aa-complain /etc/apparmor.d/プロファイル名",
+        "question": "aa-complainコマンドの役割として正しいものはどれですか？",
+        "choices": [
+          {"label": "A", "text": "指定プロファイルをcomplainモードに切り替える"},
+          {"label": "B", "text": "指定プロファイルをenforceモードに切り替える"},
+          {"label": "C", "text": "全プロファイルの状態を一覧表示する"}
+        ],
+        "correct_answers": ["A"],
+        "explanation": "aa-complainは、指定したプロファイルをcomplain（違反をログのみ記録）モードに切り替えます。"
+      },
+      {
+        "target_wrong_choice": "aa-status /etc/apparmor.d/プロファイル名",
+        "question": "aa-statusコマンドの役割として正しいものはどれですか？",
+        "choices": [
+          {"label": "A", "text": "現在ロードされている全AppArmorプロファイルとそのモードを一覧表示する"},
+          {"label": "B", "text": "プロファイルをenforceモードに切り替える"},
+          {"label": "C", "text": "プロファイルを新規作成する"}
+        ],
+        "correct_answers": ["A"],
+        "explanation": "aa-statusは、現在ロードされているプロファイルの一覧と、それぞれのモード（enforce/complain）を表示します。"
+      }
+    ]
+  },
+  {
+    "id": 10,
+    "theme": "AppArmorによる強制アクセス制御",
+    "question": "編集したAppArmorプロファイルの内容をカーネルに反映（再読み込み）させるための適切なコマンドはどれですか？",
+    "correct_count": 1,
+    "choices": [
+      {"label": "A", "text": "apparmor_parser -r /etc/apparmor.d/プロファイル名"},
+      {"label": "B", "text": "systemctl restart networking"},
+      {"label": "C", "text": "setenforce 0"}
+    ],
+    "correct_answers": ["A"],
+    "explanation": "apparmor_parser -r で、編集済みのプロファイルを再読み込み（reload）してカーネルに反映できます。",
+    "sub_questions": [
+      {
+        "target_wrong_choice": "systemctl restart networking",
+        "question": "systemctl restart networkingコマンドの主な役割として正しいものはどれですか？",
+        "choices": [
+          {"label": "A", "text": "ネットワークインターフェース設定サービスを再起動する（AppArmorとは無関係）"},
+          {"label": "B", "text": "AppArmorプロファイルを再読み込みする"},
+          {"label": "C", "text": "SELinuxモードを切り替える"}
+        ],
+        "correct_answers": ["A"],
+        "explanation": "networkingサービスの再起動はネットワーク設定の反映を行うものであり、AppArmorプロファイルの再読み込みとは関係ありません。"
+      },
+      {
+        "target_wrong_choice": "setenforce 0",
+        "question": "setenforce 0コマンドが操作対象とするセキュリティ機構はどれですか？",
+        "choices": [
+          {"label": "A", "text": "SELinux（AppArmorではない）"},
+          {"label": "B", "text": "AppArmor"},
+          {"label": "C", "text": "seccomp"}
+        ],
+        "correct_answers": ["A"],
+        "explanation": "setenforceはSELinuxのモード（enforcing/permissive）を切り替えるコマンドであり、AppArmorには使用できません。"
+      }
+    ]
+  },
+  {
+    "id": 11,
+    "theme": "AppArmorによる強制アクセス制御",
+    "question": "AppArmorのプロファイルルールで、ファイルへの「読み取り」と「書き込み」を許可する権限指定はどれですか？",
+    "correct_count": 1,
+    "choices": [
+      {"label": "A", "text": "rw"},
+      {"label": "B", "text": "rx"},
+      {"label": "C", "text": "ix"}
+    ],
+    "correct_answers": ["A"],
+    "explanation": "AppArmorの権限指定では r=読み取り、w=書き込み、x=実行、を組み合わせて指定します。rwは読み取り・書き込みの許可です。",
+    "sub_questions": [
+      {
+        "target_wrong_choice": "rx",
+        "question": "AppArmorプロファイルにおける権限指定「rx」の意味として正しいものはどれですか？",
+        "choices": [
+          {"label": "A", "text": "読み取り（read）と実行（execute）を許可する"},
+          {"label": "B", "text": "読み取りと書き込みを許可する"},
+          {"label": "C", "text": "ファイルロックとメモリマップを許可する"}
+        ],
+        "correct_answers": ["A"],
+        "explanation": "rxは読み取り(r)と実行(x)の権限を組み合わせた指定です。"
+      },
+      {
+        "target_wrong_choice": "ix",
+        "question": "AppArmorプロファイルにおける権限指定「ix」の意味として正しいものはどれですか？",
+        "choices": [
+          {"label": "A", "text": "実行時に呼び出し元と同じプロファイルを継承して実行する（inherit execute）"},
+          {"label": "B", "text": "読み取りと書き込みを許可する"},
+          {"label": "C", "text": "ファイルロックを許可する"}
+        ],
+        "correct_answers": ["A"],
+        "explanation": "ixは「inherit execute」を意味し、実行時に呼び出し元プロセスと同じプロファイルの制限を引き継ぎます。"
+      }
+    ]
+  },
+  {
+    "id": 12,
+    "theme": "AppArmorによる強制アクセス制御",
+    "question": "AppArmorの動作モードとして実在するものを2つ選びなさい。",
+    "correct_count": 2,
+    "choices": [
+      {"label": "A", "text": "enforce"},
+      {"label": "B", "text": "complain"},
+      {"label": "C", "text": "permissive"}
+    ],
+    "correct_answers": ["A", "B"],
+    "explanation": "AppArmorのモードはenforceとcomplain（および実質的な無効化のdisable/unconfined）です。「permissive」はSELinuxの用語です。",
+    "sub_questions": [
+      {
+        "target_wrong_choice": "permissive",
+        "question": "「permissive」というモード名が正式に使われるセキュリティ機構はどれですか？",
+        "choices": [
+          {"label": "A", "text": "SELinux"},
+          {"label": "B", "text": "AppArmor"},
+          {"label": "C", "text": "Linux Capabilities"}
+        ],
+        "correct_answers": ["A"],
+        "explanation": "permissiveモードはSELinux固有の用語で、違反をログに記録するのみでブロックしない動作を指します。"
+      }
+    ]
+  },
+  {
+    "id": 13,
+    "theme": "AppArmorによる強制アクセス制御",
+    "question": "AppArmorのプロファイルファイルが標準で格納されるディレクトリはどこですか？",
+    "correct_count": 1,
+    "choices": [
+      {"label": "A", "text": "/etc/apparmor.d/"},
+      {"label": "B", "text": "/etc/selinux/"},
+      {"label": "C", "text": "/etc/security/"}
+    ],
+    "correct_answers": ["A"],
+    "explanation": "AppArmorのプロファイルは通常/etc/apparmor.d/以下に格納されます。",
+    "sub_questions": [
+      {
+        "target_wrong_choice": "/etc/selinux/",
+        "question": "/etc/selinux/ディレクトリに格納されている代表的な設定ファイルはどれですか？",
+        "choices": [
+          {"label": "A", "text": "config（SELinuxの動作モードなどを定義するファイル）"},
+          {"label": "B", "text": "AppArmorプロファイル"},
+          {"label": "C", "text": "PAM設定ファイル"}
+        ],
+        "correct_answers": ["A"],
+        "explanation": "/etc/selinux/configには、SELinuxの動作モード（SELINUX=）やポリシータイプ（SELINUXTYPE=）が定義されています。"
+      },
+      {
+        "target_wrong_choice": "/etc/security/",
+        "question": "/etc/security/ディレクトリに格納される代表的なファイルはどれですか？",
+        "choices": [
+          {"label": "A", "text": "access.confやlimits.confなどPAM関連の制御ファイル"},
+          {"label": "B", "text": "AppArmorプロファイル"},
+          {"label": "C", "text": "SELinuxの設定ファイル"}
+        ],
+        "correct_answers": ["A"],
+        "explanation": "/etc/security/には、PAMモジュールが参照するaccess.conf（アクセス制限）やlimits.conf（リソース制限）などが格納されます。"
+      }
+    ]
+  },
+  {
+    "id": 14,
+    "theme": "AppArmorによる強制アクセス制御",
+    "question": "AppArmorプロファイルを新規作成・学習する際に使うツールを2つ選びなさい。",
+    "correct_count": 2,
+    "choices": [
+      {"label": "A", "text": "aa-genprof"},
+      {"label": "B", "text": "aa-logprof"},
+      {"label": "C", "text": "aa-unconfined"}
+    ],
+    "correct_answers": ["A", "B"],
+    "explanation": "aa-genprofは新規プロファイルの対話的生成、aa-logprofはログを解析してルールを提案する学習ツールです。aa-unconfinedは保護されていないプロセスを一覧表示するだけのツールです。",
+    "sub_questions": [
+      {
+        "target_wrong_choice": "aa-unconfined",
+        "question": "aa-unconfinedコマンドの役割として正しいものはどれですか？",
+        "choices": [
+          {"label": "A", "text": "AppArmorプロファイルによって保護されていない（unconfined）プロセスを一覧表示する"},
+          {"label": "B", "text": "新規プロファイルを対話的に生成する"},
+          {"label": "C", "text": "ログから学習してプロファイルルールを追加提案する"}
+        ],
+        "correct_answers": ["A"],
+        "explanation": "aa-unconfinedは、現在稼働中のプロセスのうちAppArmorプロファイルが適用されていないものを一覧表示する調査用ツールです。"
+      }
+    ]
+  },
+  {
+    "id": 15,
+    "theme": "SELinuxによる強制アクセス制御",
+    "question": "SELinuxが現在「enforcing」モードで稼働しているシステムにおいて、再起動を行わずに一時的に「permissive」モード（ログ記録のみ）に変更する適切なコマンドはどれですか？",
+    "correct_count": 1,
+    "choices": [
+      {"label": "A", "text": "setenforce 0"},
+      {"label": "B", "text": "setenforce 1"},
+      {"label": "C", "text": "sestatus --set=permissive"}
+    ],
+    "correct_answers": ["A"],
+    "explanation": "setenforce 0 でpermissiveモードに一時的に変更できます。setenforce 1はenforcingへの変更、sestatusには--setオプションは存在しません。",
+    "sub_questions": [
+      {
+        "target_wrong_choice": "setenforce 1",
+        "question": "setenforce 1コマンドを実行すると、SELinuxはどのモードに移行しますか？",
+        "choices": [
+          {"label": "A", "text": "enforcing（強制適用）"},
+          {"label": "B", "text": "permissive（警告のみ）"},
+          {"label": "C", "text": "disabled（無効）"}
+        ],
+        "correct_answers": ["A"],
+        "explanation": "setenforce 1は、SELinuxの動作モードを強制適用モード（enforcing）に切り替えるコマンドです。"
+      },
+      {
+        "target_wrong_choice": "sestatus --set=permissive",
+        "question": "sestatusコマンドの正しい役割はどれですか？",
+        "choices": [
+          {"label": "A", "text": "現在のSELinuxの状態（モードやポリシー）を表示するのみで、モード変更機能は持たない"},
+          {"label": "B", "text": "SELinuxのモードを切り替える"},
+          {"label": "C", "text": "SELinuxを完全に無効化する"}
+        ],
+        "correct_answers": ["A"],
+        "explanation": "sestatusは状態表示専用のコマンドであり、モードの変更にはsetenforceや/etc/selinux/configの編集が必要です。"
+      }
+    ]
+  },
+  {
+    "id": 16,
+    "theme": "SELinuxによる強制アクセス制御",
+    "question": "SELinuxを次回起動時から恒久的に「disabled」（完全無効）にするための正しい設定方法はどれですか？",
+    "correct_count": 1,
+    "choices": [
+      {"label": "A", "text": "/etc/selinux/config ファイルの SELINUX=disabled に変更し、システムを再起動する"},
+      {"label": "B", "text": "setenforce 0 を実行する"},
+      {"label": "C", "text": "getenforce disabled を実行する"}
+    ],
+    "correct_answers": ["A"],
+    "explanation": "disabledへの変更は/etc/selinux/configの編集と再起動が必要な恒久的変更です。setenforceでは一時的なenforcing/permissiveの切り替えのみ可能で、disabledにはできません。",
+    "sub_questions": [
+      {
+        "target_wrong_choice": "setenforce 0 を実行する",
+        "question": "setenforce 0コマンドで到達できる、最も制限の緩いモードはどれですか？",
+        "choices": [
+          {"label": "A", "text": "permissive（setenforceではdisabledにはできない）"},
+          {"label": "B", "text": "disabled"},
+          {"label": "C", "text": "enforcing"}
+        ],
+        "correct_answers": ["A"],
+        "explanation": "setenforceはenforcingとpermissiveの間でのみ切り替え可能で、disabledへの変更はできません。"
+      },
+      {
+        "target_wrong_choice": "getenforce disabled を実行する",
+        "question": "getenforceコマンドの正しい役割はどれですか？",
+        "choices": [
+          {"label": "A", "text": "現在のSELinuxモードを1語で表示する（引数によるモード変更はできない）"},
+          {"label": "B", "text": "SELinuxモードをdisabledに設定する"},
+          {"label": "C", "text": "SELinuxポリシーを再構築する"}
+        ],
+        "correct_answers": ["A"],
+        "explanation": "getenforceは現在のモードを表示するだけのコマンドで、引数を取らずモード変更もできません。"
+      }
+    ]
+  },
+  {
+    "id": 17,
+    "theme": "SELinuxによる強制アクセス制御",
+    "question": "現在のSELinuxの動作モードを1語（Enforcing/Permissive/Disabled）で表示するコマンドはどれですか？",
+    "correct_count": 1,
+    "choices": [
+      {"label": "A", "text": "getenforce"},
+      {"label": "B", "text": "chcon"},
+      {"label": "C", "text": "restorecon"}
+    ],
+    "correct_answers": ["A"],
+    "explanation": "getenforceは現在のSELinux動作モードを1語で表示するコマンドです。",
+    "sub_questions": [
+      {
+        "target_wrong_choice": "chcon",
+        "question": "chconコマンドの役割として正しいものはどれですか？",
+        "choices": [
+          {"label": "A", "text": "ファイルやディレクトリのSELinuxコンテキストを一時的に変更する"},
+          {"label": "B", "text": "現在のSELinuxモードを表示する"},
+          {"label": "C", "text": "SELinuxポリシーをコンパイルする"}
+        ],
+        "correct_answers": ["A"],
+        "explanation": "chconは指定したファイルのSELinuxコンテキストを変更するコマンドです（再ラベリング等で上書きされる一時的な変更）。"
+      },
+      {
+        "target_wrong_choice": "restorecon",
+        "question": "restoreconコマンドの役割として正しいものはどれですか？",
+        "choices": [
+          {"label": "A", "text": "ファイルのSELinuxコンテキストをポリシーで定義されたデフォルト値に復元する"},
+          {"label": "B", "text": "現在のSELinuxモードを表示する"},
+          {"label": "C", "text": "SELinuxを無効化する"}
+        ],
+        "correct_answers": ["A"],
+        "explanation": "restoreconは、ファイルシステムのラベル定義（file_contexts）に基づいて、ファイルのSELinuxコンテキストを正しい値に復元します。"
+      }
+    ]
+  },
+  {
+    "id": 18,
+    "theme": "SELinuxによる強制アクセス制御",
+    "question": "SELinuxによるアクセス拒否ログ（/var/log/audit/audit.log）を解析し、許可ルールの雛形（ポリシーモジュール）を生成するツールはどれですか？",
+    "correct_count": 1,
+    "choices": [
+      {"label": "A", "text": "audit2allow"},
+      {"label": "B", "text": "aa-logprof"},
+      {"label": "C", "text": "semanage"}
+    ],
+    "correct_answers": ["A"],
+    "explanation": "audit2allowは監査ログのAVC拒否メッセージを解析し、許可ポリシーの雛形を生成するSELinux用ツールです。",
+    "sub_questions": [
+      {
+        "target_wrong_choice": "aa-logprof",
+        "question": "aa-logprofコマンドが対象とするセキュリティ機構はどれですか？",
+        "choices": [
+          {"label": "A", "text": "AppArmor（SELinuxではない）"},
+          {"label": "B", "text": "SELinux"},
+          {"label": "C", "text": "seccomp"}
+        ],
+        "correct_answers": ["A"],
+        "explanation": "aa-logprofはAppArmorのログを解析してプロファイルルールを提案するツールで、SELinuxには使用できません。"
+      },
+      {
+        "target_wrong_choice": "semanage",
+        "question": "semanageコマンドの主な役割として正しいものはどれですか？",
+        "choices": [
+          {"label": "A", "text": "SELinuxのポリシー設定（ブール値、ポート、コンテキスト対応付けなど）を管理する。拒否ログからの許可ルール自動生成は行わない"},
+          {"label": "B", "text": "拒否ログを解析してポリシーモジュールを自動生成する"},
+          {"label": "C", "text": "AppArmorプロファイルを管理する"}
+        ],
+        "correct_answers": ["A"],
+        "explanation": "semanageはSELinuxの各種ポリシー設定を管理するコマンドで、audit2allowのようなログ解析・ルール自動生成機能は持ちません。"
+      }
+    ]
+  },
+  {
+    "id": 19,
+    "theme": "SELinuxによる強制アクセス制御",
+    "question": "SELinuxのセキュリティコンテキストで、アクセス制御（Type Enforcement）の判定に主に使われる要素はどれですか？",
+    "correct_count": 1,
+    "choices": [
+      {"label": "A", "text": "type（タイプ）"},
+      {"label": "B", "text": "role（ロール）"},
+      {"label": "C", "text": "level（MLS/MCSレベル）"}
+    ],
+    "correct_answers": ["A"],
+    "explanation": "SELinuxの中心的な仕組みであるType Enforcement（TE）では、type属性の組み合わせによってアクセス可否が判定されます。",
+    "sub_questions": [
+      {
+        "target_wrong_choice": "role（ロール）",
+        "question": "SELinuxにおけるrole（ロール）属性の主な役割として正しいものはどれですか？",
+        "choices": [
+          {"label": "A", "text": "ユーザーがどのtype（ドメイン）に遷移できるかを制限する"},
+          {"label": "B", "text": "ファイルへの読み書き可否を直接判定する主要素である"},
+          {"label": "C", "text": "ネットワークポートの番号を制御する"}
+        ],
+        "correct_answers": ["A"],
+        "explanation": "roleは、ユーザーが利用できるドメイン（type）の範囲を制限するRBAC（ロールベースアクセス制御）的な仕組みです。"
+      },
+      {
+        "target_wrong_choice": "level（MLS/MCSレベル）",
+        "question": "SELinuxにおけるlevel（MLS/MCSレベル）の主な用途として正しいものはどれですか？",
+        "choices": [
+          {"label": "A", "text": "多段階セキュリティ(MLS)や多分類セキュリティ(MCS)による追加の機密度分離を行う"},
+          {"label": "B", "text": "ファイルのtype属性を決定する主要素である"},
+          {"label": "C", "text": "ネットワークのポート番号を管理する"}
+        ],
+        "correct_answers": ["A"],
+        "explanation": "levelはMLS/MCSにおける機密レベルやカテゴリを表し、typeによる基本的なアクセス制御に追加の分離レイヤーを提供します。"
+      }
+    ]
+  },
+  {
+    "id": 20,
+    "theme": "SELinuxによる強制アクセス制御",
+    "question": "SELinuxのブール値（Boolean）の設定を恒久的に変更するコマンドはどれですか？",
+    "correct_count": 1,
+    "choices": [
+      {"label": "A", "text": "setsebool -P ブール名 on"},
+      {"label": "B", "text": "setsebool ブール名 on"},
+      {"label": "C", "text": "getsebool -a"}
+    ],
+    "correct_answers": ["A"],
+    "explanation": "-Pオプションを付けることで、ブール値の変更が再起動後も維持される恒久的な設定になります。",
+    "sub_questions": [
+      {
+        "target_wrong_choice": "setsebool ブール名 on",
+        "question": "setsebool（-Pオプションなし）でブール値を変更した場合の効果として正しいものはどれですか？",
+        "choices": [
+          {"label": "A", "text": "現在の稼働中のみ一時的に反映され、再起動すると元に戻る"},
+          {"label": "B", "text": "恒久的に反映される"},
+          {"label": "C", "text": "何も変更されない"}
+        ],
+        "correct_answers": ["A"],
+        "explanation": "-Pなしのsetseboolは、その場限りの一時的な変更であり、システム再起動で元の値に戻ります。"
+      },
+      {
+        "target_wrong_choice": "getsebool -a",
+        "question": "getsebool -aコマンドの役割として正しいものはどれですか？",
+        "choices": [
+          {"label": "A", "text": "全てのSELinuxブール値とその現在値を一覧表示する（値の変更はしない）"},
+          {"label": "B", "text": "全てのブール値を有効化する"},
+          {"label": "C", "text": "SELinuxを無効化する"}
+        ],
+        "correct_answers": ["A"],
+        "explanation": "getsebool -aは全ブール値の現在の設定状況を一覧表示する参照専用のコマンドです。"
+      }
+    ]
+  },
+  {
+    "id": 21,
+    "theme": "SELinuxによる強制アクセス制御",
+    "question": "SELinuxの動作モードとして実在するものを2つ選びなさい。",
+    "correct_count": 2,
+    "choices": [
+      {"label": "A", "text": "enforcing"},
+      {"label": "B", "text": "permissive"},
+      {"label": "C", "text": "complain"}
+    ],
+    "correct_answers": ["A", "B"],
+    "explanation": "SELinuxのモードはenforcing・permissive・disabledの3つです。「complain」はAppArmorの用語です。",
+    "sub_questions": [
+      {
+        "target_wrong_choice": "complain",
+        "question": "「complain」というモード名が正式に使われるセキュリティ機構はどれですか？",
+        "choices": [
+          {"label": "A", "text": "AppArmor"},
+          {"label": "B", "text": "SELinux"},
+          {"label": "C", "text": "firewalld"}
+        ],
+        "correct_answers": ["A"],
+        "explanation": "complainモードはAppArmor固有の用語で、違反をログに記録するのみでブロックしないモードです。"
+      }
+    ]
+  },
+  {
+    "id": 22,
+    "theme": "Linux Access Control Lists (ACLs) によるアクセス制御",
+    "question": "ユーザー「tanaka」に対してfile.txtへの読み取り・書き込み・実行権限を、通常のパーミッションとは別にACLとして付与するコマンドはどれですか？",
+    "correct_count": 1,
+    "choices": [
+      {"label": "A", "text": "setfacl -m u:tanaka:rwx file.txt"},
+      {"label": "B", "text": "setfacl -x u:tanaka file.txt"},
+      {"label": "C", "text": "chmod u:tanaka:rwx file.txt"}
+    ],
+    "correct_answers": ["A"],
+    "explanation": "setfacl -m でACLエントリを追加・変更できます。-xはエントリの削除、chmodにはユーザー指定のACL構文はありません。",
+    "sub_questions": [
+      {
+        "target_wrong_choice": "setfacl -x u:tanaka file.txt",
+        "question": "setfacl -x u:tanaka file.txt コマンドの役割として正しいものはどれですか？",
+        "choices": [
+          {"label": "A", "text": "ユーザーtanakaに対するACLエントリを削除する"},
+          {"label": "B", "text": "ユーザーtanakaに対するACLエントリを新規追加・変更する"},
+          {"label": "C", "text": "全てのACLエントリを一括削除する"}
+        ],
+        "correct_answers": ["A"],
+        "explanation": "-xオプションは指定したエントリを削除するために使います。追加・変更は-m、全削除は-bです。"
+      },
+      {
+        "target_wrong_choice": "chmod u:tanaka:rwx file.txt",
+        "question": "chmodコマンドの正しい用法・役割はどれですか？",
+        "choices": [
+          {"label": "A", "text": "所有者・グループ・その他に対する標準的なパーミッションを設定するコマンドであり、ユーザー単位のACLを直接指定する構文は持たない"},
+          {"label": "B", "text": "指定した任意のユーザーに対してACLエントリを追加できる"},
+          {"label": "C", "text": "ACLを完全に削除する"}
+        ],
+        "correct_answers": ["A"],
+        "explanation": "chmodは所有者・グループ・その他の3種別に対する標準パーミッションのみを扱い、任意ユーザー単位のACL設定はできません。"
+      }
+    ]
+  },
+  {
+    "id": 23,
+    "theme": "Linux Access Control Lists (ACLs) によるアクセス制御",
+    "question": "ファイルに設定されているACLの内容を確認するコマンドはどれですか？",
+    "correct_count": 1,
+    "choices": [
+      {"label": "A", "text": "getfacl file.txt"},
+      {"label": "B", "text": "lsattr file.txt"},
+      {"label": "C", "text": "stat --acl file.txt"}
+    ],
+    "correct_answers": ["A"],
+    "explanation": "getfaclコマンドで、ファイルに設定されたACLエントリを確認できます。",
+    "sub_questions": [
+      {
+        "target_wrong_choice": "lsattr file.txt",
+        "question": "lsattrコマンドの役割として正しいものはどれですか？",
+        "choices": [
+          {"label": "A", "text": "ファイルシステム（ext系等）の拡張属性（immutableフラグなど）を表示する。ACLの表示はできない"},
+          {"label": "B", "text": "ファイルのACLを表示する"},
+          {"label": "C", "text": "ファイルのACLを削除する"}
+        ],
+        "correct_answers": ["A"],
+        "explanation": "lsattrはimmutable（i）やappend-only（a）などのファイルシステム拡張属性を表示するコマンドで、ACLとは別の仕組みです。"
+      },
+      {
+        "target_wrong_choice": "stat --acl file.txt",
+        "question": "statコマンドに関する正しい説明はどれですか？",
+        "choices": [
+          {"label": "A", "text": "statコマンドに--aclという専用オプションは存在せず、ファイルのタイムスタンプやサイズ等の一般属性を表示する"},
+          {"label": "B", "text": "ACLの内容を表示する専用オプションを持つ"},
+          {"label": "C", "text": "ACLエントリを新規作成する"}
+        ],
+        "correct_answers": ["A"],
+        "explanation": "statはファイルサイズ、タイムスタンプ、inode番号などの一般的な属性を表示するコマンドで、ACL専用オプションはありません。"
+      }
+    ]
+  },
+  {
+    "id": 24,
+    "theme": "Linux Access Control Lists (ACLs) によるアクセス制御",
+    "question": "ディレクトリ配下に新規作成されるファイルへ自動的に継承されるACL（デフォルトACL）を設定するオプションはどれですか？",
+    "correct_count": 1,
+    "choices": [
+      {"label": "A", "text": "setfacl -d -m u:tanaka:rwx directory/"},
+      {"label": "B", "text": "setfacl -R -m u:tanaka:rwx directory/"},
+      {"label": "C", "text": "setfacl -b directory/"}
+    ],
+    "correct_answers": ["A"],
+    "explanation": "-dオプションでデフォルトACLを設定すると、そのディレクトリ内に新規作成されるファイル・サブディレクトリへ自動的にACLが継承されます。",
+    "sub_questions": [
+      {
+        "target_wrong_choice": "setfacl -R -m u:tanaka:rwx directory/",
+        "question": "setfacl -Rオプションの役割として正しいものはどれですか？",
+        "choices": [
+          {"label": "A", "text": "指定したディレクトリ以下の既存ファイル・ディレクトリに再帰的にACLを適用する（新規作成ファイルへの自動継承ではない）"},
+          {"label": "B", "text": "新規作成されるファイルにACLを自動継承させるデフォルトACLを設定する"},
+          {"label": "C", "text": "全てのACLエントリを削除する"}
+        ],
+        "correct_answers": ["A"],
+        "explanation": "-Rは既存の対象へ再帰的に適用するオプションであり、将来作成されるファイルへの自動継承を行うデフォルトACL（-d）とは異なります。"
+      },
+      {
+        "target_wrong_choice": "setfacl -b directory/",
+        "question": "setfacl -bオプションの役割として正しいものはどれですか？",
+        "choices": [
+          {"label": "A", "text": "指定ファイル・ディレクトリの全ACLエントリを削除する"},
+          {"label": "B", "text": "デフォルトACLを新規設定する"},
+          {"label": "C", "text": "ACLエントリを再帰的に適用する"}
+        ],
+        "correct_answers": ["A"],
+        "explanation": "-bは、基本的なパーミッションを残したまま、拡張ACLエントリを全て削除するオプションです。"
+      }
+    ]
+  },
+  {
+    "id": 25,
+    "theme": "Linux Access Control Lists (ACLs) によるアクセス制御",
+    "question": "ACLの「mask」エントリが持つ役割として正しいものはどれですか？",
+    "correct_count": 1,
+    "choices": [
+      {"label": "A", "text": "所有者以外のユーザー/グループACLエントリに適用される最大許可権限の上限を定める"},
+      {"label": "B", "text": "ファイルの所有者（owner）の権限そのものを直接表す"},
+      {"label": "C", "text": "システム全体のACL機能を有効/無効にするスイッチである"}
+    ],
+    "correct_answers": ["A"],
+    "explanation": "maskエントリは、owner・otherを除くACLエントリ（named user/groupやgroupエントリなど）に対して適用可能な権限の上限を定めます。",
+    "sub_questions": [
+      {
+        "target_wrong_choice": "ファイルの所有者（owner）の権限そのものを直接表す",
+        "question": "ACLエントリにおいて、ファイルの所有者（owner）の権限を表すエントリは何と呼ばれますか？",
+        "choices": [
+          {"label": "A", "text": "user::（ownerエントリ）"},
+          {"label": "B", "text": "mask::エントリ"},
+          {"label": "C", "text": "other::エントリ"}
+        ],
+        "correct_answers": ["A"],
+        "explanation": "user::（ラベル名なし）が所有者自身の権限を表すエントリです。"
+      },
+      {
+        "target_wrong_choice": "システム全体のACL機能を有効/無効にするスイッチである",
+        "question": "ファイルシステム全体でACL機能を有効にするために通常必要な設定はどれですか？",
+        "choices": [
+          {"label": "A", "text": "マウントオプションにaclを指定する（近年の多くのファイルシステムではデフォルトで有効）"},
+          {"label": "B", "text": "maskエントリを設定する"},
+          {"label": "C", "text": "setfacl -bを実行する"}
+        ],
+        "correct_answers": ["A"],
+        "explanation": "ACL機能自体の有効化はファイルシステムのマウントオプション（acl）に依存し、maskエントリはあくまで個々のACL権限の上限を定めるものです。"
+      }
+    ]
+  },
+  {
+    "id": 26,
+    "theme": "Linux Access Control Lists (ACLs) によるアクセス制御",
+    "question": "ACLに関する正しい記述を2つ選びなさい。",
+    "correct_count": 2,
+    "choices": [
+      {"label": "A", "text": "ls -l の出力でパーミッション末尾に「+」が付くファイルはACLが設定されている"},
+      {"label": "B", "text": "getfaclでACLの内容をテキストとして出力し、setfacl --set-fileでそれを別ファイルへ復元できる"},
+      {"label": "C", "text": "ACLを設定するとファイルの所有者（chmodによる通常パーミッション）は一切変更・参照できなくなる"}
+    ],
+    "correct_answers": ["A", "B"],
+    "explanation": "ACLが設定されたファイルはls -lの末尾に+が表示され、getfacl/setfaclでACLのバックアップ・復元が可能です。ACLは通常パーミッションと併用され、chmodでの操作も引き続き可能です。",
+    "sub_questions": [
+      {
+        "target_wrong_choice": "ACLを設定するとファイルの所有者（chmodによる通常パーミッション）は一切変更・参照できなくなる",
+        "question": "ACLを設定したファイルに対して、chmodによる標準的なパーミッション変更は可能ですか？",
+        "choices": [
+          {"label": "A", "text": "可能である。通常のパーミッションとACLは併用され、ls -lやchmodで確認・変更ができる"},
+          {"label": "B", "text": "不可能になる"},
+          {"label": "C", "text": "ACL設定と同時にファイルは読み取り専用になる"}
+        ],
+        "correct_answers": ["A"],
+        "explanation": "ACLは通常のUNIXパーミッションを拡張する仕組みであり、chmodによる操作を無効化するものではありません。"
+      }
+    ]
+  },
+  {
+    "id": 27,
+    "theme": "Linux Access Control Lists (ACLs) によるアクセス制御",
+    "question": "標準的なext4ファイルシステムにおいて、ACL機能を利用するために必要な一般的な条件はどれですか？",
+    "correct_count": 1,
+    "choices": [
+      {"label": "A", "text": "カーネルとファイルシステムがACLに対応しており（多くの現行ディストリビューションで標準対応）、必要に応じてマウントオプションaclを指定する"},
+      {"label": "B", "text": "SELinuxをdisabledモードにする必要がある"},
+      {"label": "C", "text": "ファイルシステムをFAT32でフォーマットする必要がある"}
+    ],
+    "correct_answers": ["A"],
+    "explanation": "ext4はACLに対応しており、カーネルとマウントオプションが対応していれば利用できます。SELinuxの状態やFAT32への変更は必要ありません。",
+    "sub_questions": [
+      {
+        "target_wrong_choice": "SELinuxをdisabledモードにする必要がある",
+        "question": "ACL機能の利用にSELinuxの動作モードは前提条件として関係しますか？",
+        "choices": [
+          {"label": "A", "text": "関係しない。ACLとSELinuxは独立したアクセス制御の仕組みである"},
+          {"label": "B", "text": "SELinuxをdisabledにしないとACLは使えない"},
+          {"label": "C", "text": "SELinuxをenforcingにしないとACLは使えない"}
+        ],
+        "correct_answers": ["A"],
+        "explanation": "ACL（任意アクセス制御の拡張）とSELinux（強制アクセス制御）は独立した仕組みで、互いの動作モードに依存しません。"
+      },
+      {
+        "target_wrong_choice": "ファイルシステムをFAT32でフォーマットする必要がある",
+        "question": "POSIX ACLの機能を十分にサポートするファイルシステムとして適切なものはどれですか？",
+        "choices": [
+          {"label": "A", "text": "ext4やXFSなどのLinuxネイティブファイルシステム"},
+          {"label": "B", "text": "FAT32"},
+          {"label": "C", "text": "ISO9660"}
+        ],
+        "correct_answers": ["A"],
+        "explanation": "FAT32やISO9660はPOSIX ACLを十分にサポートしておらず、ext4やXFSなどのLinuxネイティブファイルシステムが適切です。"
+      }
+    ]
+  },
+  {
+    "id": 28,
+    "theme": "Linux Capabilities による権限制御",
+    "question": "通常のユーザー権限で実行するプログラムに対して、特権ポート（1024番未満）へのバインドを許可するCapabilityを付与するコマンドはどれですか？",
+    "correct_count": 1,
+    "choices": [
+      {"label": "A", "text": "setcap cap_net_bind_service=+ep /path/to/program"},
+      {"label": "B", "text": "setcap cap_sys_admin=+ep /path/to/program"},
+      {"label": "C", "text": "chmod u+s /path/to/program"}
+    ],
+    "correct_answers": ["A"],
+    "explanation": "CAP_NET_BIND_SERVICEは1024番未満の特権ポートへのバインドを許可するCapabilityです。",
+    "sub_questions": [
+      {
+        "target_wrong_choice": "setcap cap_sys_admin=+ep /path/to/program",
+        "question": "CAP_SYS_ADMINケーパビリティが許可する操作として正しいものはどれですか？",
+        "choices": [
+          {"label": "A", "text": "マウント操作など多岐にわたる管理者的操作（強力すぎるため多用は非推奨）"},
+          {"label": "B", "text": "1024番未満の特権ポートへのバインドのみ"},
+          {"label": "C", "text": "ファイル所有者の変更のみ"}
+        ],
+        "correct_answers": ["A"],
+        "explanation": "CAP_SYS_ADMINは非常に広範な管理操作を許可する強力なCapabilityで、事実上rootに近い権限を与えるため注意が必要です。"
+      },
+      {
+        "target_wrong_choice": "chmod u+s /path/to/program",
+        "question": "chmod u+sで設定されるSUIDビットの効果として正しいものはどれですか？",
+        "choices": [
+          {"label": "A", "text": "プログラム実行時に実行ファイルの所有者権限で動作する（Capabilitiesとは異なる仕組み）"},
+          {"label": "B", "text": "特定のCapabilityのみを付与する"},
+          {"label": "C", "text": "実行ファイルを不変（immutable）にする"}
+        ],
+        "correct_answers": ["A"],
+        "explanation": "SUIDは実行ファイルの所有者権限をまるごと引き継ぐ古典的な仕組みで、必要最小限の権限のみを与えるCapabilitiesとは思想が異なります。"
+      }
+    ]
+  },
+  {
+    "id": 29,
+    "theme": "Linux Capabilities による権限制御",
+    "question": "バイナリファイルに設定されているCapabilitiesを確認するコマンドはどれですか？",
+    "correct_count": 1,
+    "choices": [
+      {"label": "A", "text": "getcap /path/to/program"},
+      {"label": "B", "text": "getfacl /path/to/program"},
+      {"label": "C", "text": "lsattr /path/to/program"}
+    ],
+    "correct_answers": ["A"],
+    "explanation": "getcapコマンドで、ファイルに設定されているCapabilitiesを確認できます。",
+    "sub_questions": [
+      {
+        "target_wrong_choice": "getfacl /path/to/program",
+        "question": "getfaclコマンドで確認できる情報として正しいものはどれですか？",
+        "choices": [
+          {"label": "A", "text": "ファイルに設定されたACL（アクセス制御リスト）の内容"},
+          {"label": "B", "text": "ファイルに設定されたLinux Capabilities"},
+          {"label": "C", "text": "ファイルのSELinuxコンテキスト"}
+        ],
+        "correct_answers": ["A"],
+        "explanation": "getfaclはACLエントリの確認専用コマンドで、CapabilitiesやSELinuxコンテキストの確認はできません。"
+      },
+      {
+        "target_wrong_choice": "lsattr /path/to/program",
+        "question": "lsattrコマンドで確認できる情報として正しいものはどれですか？",
+        "choices": [
+          {"label": "A", "text": "ファイルシステムの拡張属性（immutable等のフラグ）"},
+          {"label": "B", "text": "ファイルのCapabilities"},
+          {"label": "C", "text": "ファイルのACL"}
+        ],
+        "correct_answers": ["A"],
+        "explanation": "lsattrはext系ファイルシステムの拡張属性を表示するコマンドで、Capabilitiesの確認にはgetcapを使います。"
+      }
+    ]
+  },
+  {
+    "id": 30,
+    "theme": "Linux Capabilities による権限制御",
+    "question": "/proc/[pid]/status に出力される「CapEff」フィールドが表す内容として正しいものはどれですか？",
+    "correct_count": 1,
+    "choices": [
+      {"label": "A", "text": "プロセスが現在実際に行使できる有効なCapabilitiesの集合"},
+      {"label": "B", "text": "プロセスが将来的に取得可能な上限となるCapabilitiesの集合"},
+      {"label": "C", "text": "子プロセスへ継承されるCapabilitiesの集合"}
+    ],
+    "correct_answers": ["A"],
+    "explanation": "CapEff（Effective）は、プロセスが実際にカーネルの権限チェックで使用する有効なCapabilitiesの集合です。",
+    "sub_questions": [
+      {
+        "target_wrong_choice": "プロセスが将来的に取得可能な上限となるCapabilitiesの集合",
+        "question": "プロセスが取得可能なCapabilitiesの上限集合を表すフィールド名はどれですか？",
+        "choices": [
+          {"label": "A", "text": "CapBnd（Bounding Set）"},
+          {"label": "B", "text": "CapEff"},
+          {"label": "C", "text": "CapInh"}
+        ],
+        "correct_answers": ["A"],
+        "explanation": "CapBnd（Bounding Set）は、そのプロセスおよび子孫プロセスが取得できるCapabilitiesの上限を定めます。"
+      },
+      {
+        "target_wrong_choice": "子プロセスへ継承されるCapabilitiesの集合",
+        "question": "execを通じて子プロセスへ継承されうるCapabilitiesの集合を表すフィールド名はどれですか？",
+        "choices": [
+          {"label": "A", "text": "CapInh（Inheritable）"},
+          {"label": "B", "text": "CapEff"},
+          {"label": "C", "text": "CapPrm"}
+        ],
+        "correct_answers": ["A"],
+        "explanation": "CapInh（Inheritable）は、execによる子プロセスへの引き継ぎが可能なCapabilitiesの集合を表します。"
+      }
+    ]
+  },
+  {
+    "id": 31,
+    "theme": "Linux Capabilities による権限制御",
+    "question": "Linux Capabilitiesの導入によって実現できることとして最も適切なものはどれですか？",
+    "correct_count": 1,
+    "choices": [
+      {"label": "A", "text": "rootの持つ強力な権限を細分化し、必要最小限のCapabilityのみをプログラムに付与できる（最小権限の原則）"},
+      {"label": "B", "text": "一般ユーザーを完全なroot権限に昇格させる唯一の手段となる"},
+      {"label": "C", "text": "ファイルシステムの暗号化を自動的に行う"}
+    ],
+    "correct_answers": ["A"],
+    "explanation": "Capabilitiesは、従来「rootかそれ以外か」の二択だった権限モデルを細分化し、必要な権限のみを付与する最小権限の原則を実現します。",
+    "sub_questions": [
+      {
+        "target_wrong_choice": "一般ユーザーを完全なroot権限に昇格させる唯一の手段となる",
+        "question": "一般ユーザーがroot相当の操作を行うための手段として、Capabilities以外に存在するものはどれですか？",
+        "choices": [
+          {"label": "A", "text": "sudoやSUIDビットなど複数の手段が存在する（Capabilitiesが唯一の手段ではない）"},
+          {"label": "B", "text": "Capabilitiesが唯一の手段である"},
+          {"label": "C", "text": "そのような手段は存在しない"}
+        ],
+        "correct_answers": ["A"],
+        "explanation": "sudoやSUIDビットなど、Capabilities以外にも特権操作を行う手段は複数存在します。"
+      },
+      {
+        "target_wrong_choice": "ファイルシステムの暗号化を自動的に行う",
+        "question": "Linuxにおけるファイルシステム暗号化を担う代表的な仕組みはどれですか？",
+        "choices": [
+          {"label": "A", "text": "LUKS/dm-cryptやeCryptfsなど（Capabilitiesとは無関係）"},
+          {"label": "B", "text": "Linux Capabilities"},
+          {"label": "C", "text": "ACL"}
+        ],
+        "correct_answers": ["A"],
+        "explanation": "ファイルシステムやブロックデバイスの暗号化はLUKS/dm-cryptやeCryptfsなどが担い、Capabilitiesとは関係ありません。"
+      }
+    ]
+  },
+  {
+    "id": 32,
+    "theme": "Linux Capabilities による権限制御",
+    "question": "現在のシェルやプロセスが保持しているCapabilitiesの状態を表示・操作するために使えるコマンドはどれですか？",
+    "correct_count": 1,
+    "choices": [
+      {"label": "A", "text": "capsh --print"},
+      {"label": "B", "text": "capsh --acl"},
+      {"label": "C", "text": "capsh --selinux"}
+    ],
+    "correct_answers": ["A"],
+    "explanation": "capsh --printで、現在のプロセスが保持するCapabilitiesの一覧などを確認できます。",
+    "sub_questions": [
+      {
+        "target_wrong_choice": "capsh --acl",
+        "question": "capshコマンドに「--acl」という標準オプションは存在しますか？",
+        "choices": [
+          {"label": "A", "text": "存在しない。capshはCapabilitiesの表示・操作専用ツールでありACL操作機能は持たない"},
+          {"label": "B", "text": "存在し、ACLを表示できる"},
+          {"label": "C", "text": "存在し、ACLを削除できる"}
+        ],
+        "correct_answers": ["A"],
+        "explanation": "capshはLinux Capabilities専用のツールであり、ACLの操作にはgetfacl/setfaclを使用します。"
+      },
+      {
+        "target_wrong_choice": "capsh --selinux",
+        "question": "capshコマンドの対象範囲について正しい説明はどれですか？",
+        "choices": [
+          {"label": "A", "text": "Linux Capabilitiesの確認・操作に特化しており、SELinuxの操作機能は持たない"},
+          {"label": "B", "text": "SELinuxの状態を切り替えられる"},
+          {"label": "C", "text": "SELinuxのコンテキストを表示できる"}
+        ],
+        "correct_answers": ["A"],
+        "explanation": "capshはCapabilitiesに特化したツールで、SELinuxの操作にはgetenforce/setenforce/semanage等を使用します。"
+      }
+    ]
+  },
+  {
+    "id": 33,
+    "theme": "Linux Capabilities による権限制御",
+    "question": "Linux Capabilitiesに関する正しい記述を2つ選びなさい。",
+    "correct_count": 2,
+    "choices": [
+      {"label": "A", "text": "CAP_NET_ADMINはネットワークインターフェースの設定変更など、ネットワーク管理に関する強力な権限を含む"},
+      {"label": "B", "text": "pam_cap.soを利用することで、特定ユーザーに付与するCapabilitiesの上限をPAM経由で制御できる"},
+      {"label": "C", "text": "Capabilitiesを一度プログラムに付与すると、setcapで後から取り消すことはできない"}
+    ],
+    "correct_answers": ["A", "B"],
+    "explanation": "CAP_NET_ADMINはネットワーク管理系の強力なCapabilityで、pam_cap.soによりユーザー単位のCapability制御も可能です。setcapで付与したCapabilitiesは、setcap -rなどで後から削除できます。",
+    "sub_questions": [
+      {
+        "target_wrong_choice": "Capabilitiesを一度プログラムに付与すると、setcapで後から取り消すことはできない",
+        "question": "setcapで付与したCapabilitiesを後から削除する方法として正しいものはどれですか？",
+        "choices": [
+          {"label": "A", "text": "setcap -r /path/to/program でCapabilitiesを削除できる"},
+          {"label": "B", "text": "一度付与すると削除する方法は存在しない"},
+          {"label": "C", "text": "ファイルを再作成する以外に方法はない"}
+        ],
+        "correct_answers": ["A"],
+        "explanation": "setcap -r（またはsetcap ''）を使うことで、ファイルに設定されたCapabilitiesを削除できます。"
+      }
+    ]
+  },
+  {
+    "id": 34,
+    "theme": "ホスト・ネットワークセキュリティ",
+    "question": "あるドメインについて、正規のメール送信サーバーをmxレコードに記載されたサーバーのみに限定し、それ以外からの送信は失敗させたい（-all）場合のSPFレコードの記述として適切なものはどれですか？",
+    "correct_count": 1,
+    "choices": [
+      {"label": "A", "text": "v=spf1 mx -all"},
+      {"label": "B", "text": "v=spf1 mx +all"},
+      {"label": "C", "text": "v=spf1 mx ~all"}
+    ],
+    "correct_answers": ["A"],
+    "explanation": "-all（Fail）は、mxで指定された正規サーバー以外からの送信を明確に拒否する厳格な指定です。",
+    "sub_questions": [
+      {
+        "target_wrong_choice": "v=spf1 mx +all",
+        "question": "SPFレコードにおける「+all」の意味として正しいものはどれですか？",
+        "choices": [
+          {"label": "A", "text": "明示的に全ての送信元を許可する（Pass）という、事実上SPFを無効化するに等しい緩い設定"},
+          {"label": "B", "text": "正規サーバー以外からの送信を拒否（Fail）する厳格な設定"},
+          {"label": "C", "text": "送信元のチェック自体を行わない設定"}
+        ],
+        "correct_answers": ["A"],
+        "explanation": "+allは全ての送信元をPass（許可）と判定してしまうため、SPFによるなりすまし対策の効果がほぼ失われます。"
+      },
+      {
+        "target_wrong_choice": "v=spf1 mx ~all",
+        "question": "SPFレコードにおける「~all」（softfail）の意味として正しいものはどれですか？",
+        "choices": [
+          {"label": "A", "text": "認証されない送信元からのメールを「疑わしい」とマークするが、明確な拒否（Fail）ではない緩やかな設定"},
+          {"label": "B", "text": "完全に拒否する設定"},
+          {"label": "C", "text": "完全に許可する設定"}
+        ],
+        "correct_answers": ["A"],
+        "explanation": "~all（softfail）は疑わしいと判定するものの、-all（fail）のような明確な拒否ではありません。"
+      }
+    ]
+  },
+  {
+    "id": 35,
+    "theme": "ホスト・ネットワークセキュリティ",
+    "question": "Let's Encryptの証明書（有効期限は通常90日）を、期限切れ前に自動更新するための一般的な方法はどれですか？",
+    "correct_count": 1,
+    "choices": [
+      {"label": "A", "text": "cronやsystemd timerでcertbot renewを定期実行するよう設定する"},
+      {"label": "B", "text": "証明書の有効期限をchageコマンドで延長する"},
+      {"label": "C", "text": "/etc/selinux/configで証明書の有効期限を設定する"}
+    ],
+    "correct_answers": ["A"],
+    "explanation": "certbot renewをcronやsystemd timerで定期実行することで、期限が近づいた証明書のみを自動更新できます。",
+    "sub_questions": [
+      {
+        "target_wrong_choice": "証明書の有効期限をchageコマンドで延長する",
+        "question": "chageコマンドが本来管理する対象として正しいものはどれですか？",
+        "choices": [
+          {"label": "A", "text": "ユーザーアカウントのパスワード有効期限（証明書ではない）"},
+          {"label": "B", "text": "TLS証明書の有効期限"},
+          {"label": "C", "text": "DNSレコードの有効期限（TTL）"}
+        ],
+        "correct_answers": ["A"],
+        "explanation": "chageはユーザーアカウントのパスワード有効期限などを管理するコマンドで、TLS証明書の管理には使用しません。"
+      },
+      {
+        "target_wrong_choice": "/etc/selinux/configで証明書の有効期限を設定する",
+        "question": "/etc/selinux/configファイルで設定する内容として正しいものはどれですか？",
+        "choices": [
+          {"label": "A", "text": "SELinuxの動作モード（enforcing/permissive/disabled）やポリシータイプ"},
+          {"label": "B", "text": "TLS証明書の有効期限"},
+          {"label": "C", "text": "SPFレコードの内容"}
+        ],
+        "correct_answers": ["A"],
+        "explanation": "/etc/selinux/configはSELinuxの動作モードとポリシータイプを設定するファイルで、証明書やDNSの設定とは無関係です。"
+      }
+    ]
+  },
+  {
+    "id": 36,
+    "theme": "ホスト・ネットワークセキュリティ",
+    "question": "Nginxを利用しているWebサーバーに対して、certbotで証明書を取得し自動的にNginx設定へ組み込む（証明書取得と設定変更を同時に行う）コマンドはどれですか？",
+    "correct_count": 1,
+    "choices": [
+      {"label": "A", "text": "certbot --nginx"},
+      {"label": "B", "text": "certbot certonly --manual"},
+      {"label": "C", "text": "certbot renew --dry-run"}
+    ],
+    "correct_answers": ["A"],
+    "explanation": "certbot --nginxプラグインを使うと、証明書の取得とNginx設定ファイルへの組み込みを自動で行えます。",
+    "sub_questions": [
+      {
+        "target_wrong_choice": "certbot certonly --manual",
+        "question": "certbot certonly --manualオプションの役割として正しいものはどれですか？",
+        "choices": [
+          {"label": "A", "text": "Webサーバー設定は変更せず、手動でのドメイン所有権確認を経て証明書のみを取得する"},
+          {"label": "B", "text": "Nginx設定に証明書を自動で組み込む"},
+          {"label": "C", "text": "既存証明書を強制的に失効させる"}
+        ],
+        "correct_answers": ["A"],
+        "explanation": "certonly --manualは、証明書の取得のみを行い、Webサーバーの設定ファイルは自動変更しません。"
+      },
+      {
+        "target_wrong_choice": "certbot renew --dry-run",
+        "question": "certbot renew --dry-runコマンドの役割として正しいものはどれですか？",
+        "choices": [
+          {"label": "A", "text": "実際の更新は行わず、更新処理が正常に動作するかをテストする（ドライラン）"},
+          {"label": "B", "text": "証明書を即座に本番更新する"},
+          {"label": "C", "text": "証明書を新規に取得する"}
+        ],
+        "correct_answers": ["A"],
+        "explanation": "--dry-runは実際の証明書更新を行わず、更新処理が問題なく完了するかを検証するテストモードです。"
+      }
+    ]
+  },
+  {
+    "id": 37,
+    "theme": "ホスト・ネットワークセキュリティ",
+    "question": "特定のユーザーアカウントを削除せずに、対話的なログインのみをできないようにしたい場合の適切な設定はどれですか？",
+    "correct_count": 1,
+    "choices": [
+      {"label": "A", "text": "usermod -s /sbin/nologin ユーザー名 でログインシェルを変更する"},
+      {"label": "B", "text": "chage -E 0 ユーザー名 でアカウントを完全に削除する"},
+      {"label": "C", "text": "setfacl -x ユーザー名 / でホームディレクトリへのアクセスを禁止する"}
+    ],
+    "correct_answers": ["A"],
+    "explanation": "usermod -s /sbin/nologinでログインシェルをnologinに変更すると、アカウントを削除せずに対話的ログインのみを防止できます。",
+    "sub_questions": [
+      {
+        "target_wrong_choice": "chage -E 0 ユーザー名 でアカウントを完全に削除する",
+        "question": "chage -E 0 ユーザー名 コマンドの正しい効果はどれですか？",
+        "choices": [
+          {"label": "A", "text": "アカウントの有効期限を即時（過去日付相当）に設定し、ログインを不可にするが、アカウント自体は削除されない"},
+          {"label": "B", "text": "アカウントを完全に削除する"},
+          {"label": "C", "text": "パスワードの有効期限のみを変更する"}
+        ],
+        "correct_answers": ["A"],
+        "explanation": "chage -Eはアカウントの有効期限を設定するオプションで、期限切れにするとログイン不可になりますが、アカウント自体（エントリ）は残ります。"
+      },
+      {
+        "target_wrong_choice": "setfacl -x ユーザー名 / でホームディレクトリへのアクセスを禁止する",
+        "question": "setfaclコマンドの正しい用途はどれですか？",
+        "choices": [
+          {"label": "A", "text": "ファイル・ディレクトリ単位のアクセス制御リスト（ACL）エントリを操作するものであり、ユーザーアカウントのログイン可否を直接制御する機能ではない"},
+          {"label": "B", "text": "ユーザーアカウントを無効化する"},
+          {"label": "C", "text": "ユーザーのパスワードを変更する"}
+        ],
+        "correct_answers": ["A"],
+        "explanation": "setfaclはファイル・ディレクトリへのアクセス権をユーザー/グループ単位で細かく設定するコマンドで、アカウントのログイン制御自体はusermodやpasswdで行います。"
+      }
+    ]
+  },
+  {
+    "id": 38,
+    "theme": "ホスト・ネットワークセキュリティ",
+    "question": "chageコマンドに関する正しい記述を2つ選びなさい。",
+    "correct_count": 2,
+    "choices": [
+      {"label": "A", "text": "chage -l ユーザー名 で、パスワードの有効期限や最終変更日などの情報を一覧表示できる"},
+      {"label": "B", "text": "chage -M 90 ユーザー名 で、パスワードの最大有効日数を90日に設定できる"},
+      {"label": "C", "text": "chage -s /bin/bash ユーザー名 で、ユーザーのログインシェルをbashに変更できる"}
+    ],
+    "correct_answers": ["A", "B"],
+    "explanation": "chage -lで情報表示、chage -Mでパスワードの最大有効日数を設定できます。ログインシェルの変更はchageではなくusermod -sで行います。",
+    "sub_questions": [
+      {
+        "target_wrong_choice": "chage -s /bin/bash ユーザー名 で、ユーザーのログインシェルをbashに変更できる",
+        "question": "ユーザーのログインシェルを変更するための正しいコマンドはどれですか？",
+        "choices": [
+          {"label": "A", "text": "usermod -s /bin/bash ユーザー名"},
+          {"label": "B", "text": "chage -s /bin/bash ユーザー名"},
+          {"label": "C", "text": "passwd -s /bin/bash ユーザー名"}
+        ],
+        "correct_answers": ["A"],
+        "explanation": "ログインシェルの変更はusermod -sで行います。chageにはログインシェルを変更する-sオプションはありません（chage -sは対話モードなど別の意味を持つ実装もあります）。"
+      }
+    ]
+  },
+  {
+    "id": 39,
+    "theme": "ホスト・ネットワークセキュリティ",
+    "question": "SSHによるrootの直接ログインを禁止するための正しい手順を2つ選びなさい。",
+    "correct_count": 2,
+    "choices": [
+      {"label": "A", "text": "/etc/ssh/sshd_config に PermitRootLogin no を設定する"},
+      {"label": "B", "text": "sshdサービスを再起動または設定を再読み込みする（systemctl restart sshdなど）"},
+      {"label": "C", "text": "/etc/passwd からrootユーザーのエントリ自体を削除する"}
+    ],
+    "correct_answers": ["A", "B"],
+    "explanation": "PermitRootLogin noの設定とsshdの再起動（または再読み込み）で、SSH経由のroot直接ログインを禁止できます。rootのエントリ自体を削除するのはシステムを破壊する危険な操作です。",
+    "sub_questions": [
+      {
+        "target_wrong_choice": "/etc/passwd からrootユーザーのエントリ自体を削除する",
+        "question": "/etc/passwdからrootユーザーのエントリを削除した場合に起きる問題として適切なものはどれですか？",
+        "choices": [
+          {"label": "A", "text": "システムの起動・管理に必須なrootアカウントが失われ、システムが正常に管理できなくなる重大な問題が生じる"},
+          {"label": "B", "text": "SSHでのroot直接ログインのみが安全に禁止される"},
+          {"label": "C", "text": "何も問題は起きない"}
+        ],
+        "correct_answers": ["A"],
+        "explanation": "rootアカウントの削除はシステム全体の管理機能を破壊する重大な問題を引き起こすため、絶対に行うべきではありません。"
+      }
+    ]
+  },
+  {
+    "id": 40,
+    "theme": "ホスト・ネットワークセキュリティ",
+    "question": "ユーザーのログインを制限する仕組みとして正しいものを2つ選びなさい。",
+    "correct_count": 2,
+    "choices": [
+      {"label": "A", "text": "/etc/nologin ファイルを作成すると、root以外のユーザーの新規ログインを拒否できる"},
+      {"label": "B", "text": "passwd -l ユーザー名 でアカウントをロックし、パスワード認証によるログインを禁止できる"},
+      {"label": "C", "text": "/etc/hostname ファイルにユーザー名を記載することでログインを禁止できる"}
+    ],
+    "correct_answers": ["A", "B"],
+    "explanation": "/etc/nologinの作成やpasswd -lによるアカウントロックは、それぞれ全体・個別のログイン制限として有効です。/etc/hostnameはホスト名を定義するファイルでログイン制御機能はありません。",
+    "sub_questions": [
+      {
+        "target_wrong_choice": "/etc/hostname ファイルにユーザー名を記載することでログインを禁止できる",
+        "question": "/etc/hostnameファイルの正しい役割はどれですか？",
+        "choices": [
+          {"label": "A", "text": "システムのホスト名を定義するファイルであり、ユーザーのログイン制御機能とは無関係"},
+          {"label": "B", "text": "ログイン禁止ユーザーの一覧を管理する"},
+          {"label": "C", "text": "パスワードポリシーを定義する"}
+        ],
+        "correct_answers": ["A"],
+        "explanation": "/etc/hostnameはシステムのホスト名のみを定義するファイルで、ユーザーのログイン可否とは無関係です。"
+      }
+    ]
+  }
+]
