@@ -1,0 +1,434 @@
+<!-- title -->
+<title>午後試験トラッカー</title>
+<style>
+  :root{
+    --bg:#f6f7f9; --panel:#ffffff; --panel-2:#f0f2f5; --text:#1f2430; --muted:#6b7280;
+    --border:#e2e5ea; --accent:#2563eb; --accent-2:#16a085; --good:#16a34a; --warn:#e67e22;
+    --bad:#dc2626; --chip:#eef2ff; --chip-text:#3730a3; --shadow:0 1px 3px rgba(0,0,0,.08);
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#14161c; --panel:#1c1f27; --panel-2:#242833; --text:#e7e9ee; --muted:#9aa2b1;
+      --border:#2e323d; --accent:#5b8cff; --accent-2:#3ddab4; --good:#4ade80; --warn:#f0a95a;
+      --bad:#f87171; --chip:#232a4a; --chip-text:#c7d2fe; --shadow:0 1px 3px rgba(0,0,0,.4);
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#14161c; --panel:#1c1f27; --panel-2:#242833; --text:#e7e9ee; --muted:#9aa2b1;
+    --border:#2e323d; --accent:#5b8cff; --accent-2:#3ddab4; --good:#4ade80; --warn:#f0a95a;
+    --bad:#f87171; --chip:#232a4a; --chip-text:#c7d2fe; --shadow:0 1px 3px rgba(0,0,0,.4);
+  }
+  *{box-sizing:border-box;}
+  body{background:var(--bg); color:var(--text); font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",system-ui,sans-serif; margin:0; padding:24px 16px 64px;}
+  #app{max-width:920px; margin:0 auto;}
+  h1{font-size:1.4em; margin:0 0 4px;}
+  .sub{color:var(--muted); font-size:.85em; margin-bottom:18px;}
+  .tabs{display:flex; gap:6px; margin-bottom:18px; flex-wrap:wrap;}
+  .tab-btn{background:var(--panel-2); border:1px solid var(--border); color:var(--text); padding:8px 14px; border-radius:20px; cursor:pointer; font-size:.9em;}
+  .tab-btn.active{background:var(--accent); color:#fff; border-color:var(--accent);}
+  .card{background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:16px 18px; margin-bottom:14px; box-shadow:var(--shadow);}
+  .chips{display:flex; gap:6px; flex-wrap:wrap; margin-bottom:14px;}
+  .chip{background:var(--chip); color:var(--chip-text); border:1px solid transparent; padding:6px 12px; border-radius:16px; font-size:.82em; cursor:pointer;}
+  .chip.active{border-color:var(--accent); font-weight:600;}
+  .qlist-item{padding:10px 12px; border:1px solid var(--border); border-radius:8px; margin-bottom:8px; cursor:pointer; display:flex; justify-content:space-between; gap:10px; align-items:center;}
+  .qlist-item:hover{border-color:var(--accent);}
+  .qlist-item small{color:var(--muted); display:block; margin-top:2px;}
+  .badge{font-size:.72em; padding:2px 8px; border-radius:10px; background:var(--chip); color:var(--chip-text); white-space:nowrap;}
+  textarea, input[type=text]{width:100%; background:var(--panel-2); color:var(--text); border:1px solid var(--border); border-radius:6px; padding:8px 10px; font-size:.92em; font-family:inherit;}
+  textarea{resize:vertical; min-height:70px;}
+  .passage{white-space:pre-wrap; line-height:1.7; font-size:.88em; color:var(--text); background:var(--panel-2); border-radius:8px; padding:12px 14px; margin-bottom:10px; max-height:260px; overflow-y:auto;}
+  .diagram{white-space:pre; font-family:monospace; font-size:.78em; background:var(--panel-2); border-radius:8px; padding:10px 12px; overflow-x:auto; color:var(--muted);}
+  .item-block{border-top:1px dashed var(--border); padding:14px 0;}
+  .item-block:first-of-type{border-top:none;}
+  .item-head{display:flex; justify-content:space-between; align-items:baseline; margin-bottom:6px;}
+  .item-head b{font-size:.95em;}
+  .charlen{font-size:.78em; color:var(--muted); display:block; text-align:right; margin-top:3px;}
+  .charlen.over{color:var(--bad);}
+  .choice-row label{display:block; padding:4px 0; font-size:.9em; cursor:pointer;}
+  .select-row{display:flex; gap:8px; margin-bottom:8px;}
+  .select-row button{padding:6px 16px; border-radius:6px; border:1px solid var(--border); background:var(--panel-2); color:var(--text); cursor:pointer;}
+  .select-row button.sel{background:var(--accent); color:#fff; border-color:var(--accent);}
+  .btn{background:var(--accent); color:#fff; border:none; padding:10px 22px; border-radius:20px; font-size:1em; cursor:pointer;}
+  .btn.secondary{background:transparent; color:var(--accent); border:1px solid var(--accent);}
+  .result-card{background:var(--panel-2); border:1px solid var(--border); border-radius:8px; padding:14px 16px; margin-top:8px;}
+  .score-total{font-size:1.25em; font-weight:700;}
+  .feedback-line{font-size:.85em; line-height:1.6; margin:4px 0; color:var(--text);}
+  .feedback-line .tag{font-size:.72em; color:var(--muted);}
+  .ambig{color:var(--warn); font-weight:600;}
+  .muted{color:var(--muted);}
+  table{width:100%; border-collapse:collapse; font-size:.85em;}
+  th,td{text-align:left; padding:6px 8px; border-bottom:1px solid var(--border);}
+  .toast{position:fixed; bottom:20px; left:50%; transform:translateX(-50%); background:var(--panel); border:1px solid var(--border); color:var(--text); padding:10px 20px; border-radius:20px; box-shadow:var(--shadow); font-size:.85em; opacity:0; transition:opacity .3s; pointer-events:none;}
+  .toast.show{opacity:1;}
+  .stat-row{display:flex; gap:10px; flex-wrap:wrap; margin-bottom:12px;}
+  .stat-tile{flex:1; min-width:100px; background:var(--panel-2); border:1px solid var(--border); border-radius:8px; padding:10px 12px; text-align:center;}
+  .stat-tile b{display:block; font-size:1.3em;}
+  .stat-tile span{font-size:.75em; color:var(--muted);}
+  svg.chart{width:100%; height:180px; overflow:visible;}
+  .empty{color:var(--muted); font-size:.9em; padding:20px; text-align:center;}
+  .reg-help{font-size:.78em; color:var(--muted); margin-bottom:6px; white-space:pre-wrap;}
+</style>
+
+<div id="app"></div>
+<script id="state-data" type="application/json">{"questions": [{"id": "ST-2026-001", "category": "ST", "title": "地域包括医療・介護連携プラットフォームの構築に関する移行計画", "source": "M社（サステナビリティ・炭素排出量）過去問のメタ構造をスマートヘルスケア領域へ移植したオリジナル問題", "registeredAt": "2026-08-28", "registeredBy": "nphpk232@gmail.com", "passage": "中堅医療・福祉法人グループである「創生会」は、地方都市において病院、訪問看護ステーション、介護事業所を多角的に運営している。創生会では、少子高齢化に伴う医療・介護従事者の不足と、地域包括ケアシステムの持続可能性の危機という経営課題に直面していた。そこで理事会は、重要な経営方針として「在宅医療・介護への安全な移行による、地域包括ケアの信頼性向上」を掲げた。この方針を達成するため、ITストラテジストのS氏は、退院後の患者の生活情報やバイタルデータを一元管理し、関係者間で共有する「地域包括ケア連携基盤（以下、PHR基盤）」の新規開発プロジェクトを立案した。PHR基盤は、患者が所持する「PHR安心ケアICカード」を媒介とし、分散型ID（DID）を用いて個人情報の真正性を維持しつつ、多層的な関係者間でセキュアに共有できるように設計された。\n現在、創生会では、各拠点や外部の提携介護事業所がそれぞれ「電子カルテシステム（病院用）」、「訪問看護記録ツール（訪問用）」、「介護マネジメントシステム（介護用）」を独自に運用している。現状の課題として、患者の「リハビリ継続率」や「ADL（日常生活動作）維持状況」の集計作業を、各部門が週次で手作業によって集計した結果を本部にメールで送付していた。そのため、集計に多大な時間を要するだけでなく、報告データの精度が一定に保たれていないというサステナビリティの取組における深刻な問題が生じていた。\nS氏は、このPHR基盤の構築において、既存システムに「API連携によるデータ自動収集機能」を追加開発することを決定した。さらに、訪問看護師やケアマネジャーが、患者の急激な状態変化（ADL低下リスク）を早期に検知するための「ケアプラン自動最適化提案機能」を購買・調達システムと連携する形で開発する。一方、プロジェクトマネージャのP氏は、既存システムのサポート終了が1年後に迫る中、本基盤の速やかな移行計画の策定を任された。P氏は、各事業所の業務に与える影響を最低限に抑えるため、土曜日から日曜日を移行期間とし、月曜日から一斉に新基盤を本稼働させる計画を立案した。しかし、移行期間中は一時的にデータ連携が停止するため、月曜日に緊急往診やデイサービス利用を予定している患者に対して、事前のデータ同期を移行期間前に完了させるよう、①関係各所に適切なタイミングで協力を要請する必要がある。\nまた、移行期間中の移行作業を短縮するため、P氏は実績データのうち「当月分と前月分だけが更新可能である」という既存システムの仕様に着目し、それ以外の過去の実績データの移行タイミングを工夫することとした。", "diagramNote": "[病院(電子カルテ)]──(A: 医療API)──┐\n[訪問看護(看護記録)]──(B: 訪問API)──┼─→ [ PHR連携基盤 ] ──→ [本部レポートシステム]\n[介護(マネジメント)]──(C: 介護API)──┘", "items": [{"id": "1-1", "section": "設問1", "sub": "(1)", "type": "desc", "maxScore": 6, "maxChars": 20, "prompt": "本文中の経営方針に基づき、PHR基盤を新たに構築する究極の目的は何か。", "model": "地域包括ケアの信頼性を確保するため", "commentary": "「ADLやバイタルデータの収集」という手段・下位プロセスに目を向けさせる罠。問われているのは経営方針そのものが指す上位目的。", "grading": {"elements": [{"points": 3, "strict": ["地域包括ケア"], "lenient": ["地域包括", "在宅医療", "在宅介護", "在宅"]}, {"points": 3, "strict": ["信頼性向上", "信頼性を確保", "信頼性の確保"], "lenient": ["信頼性"]}], "lengthPenalty": 2}}, {"id": "1-2", "section": "設問1", "sub": "(2)", "type": "desc", "maxScore": 6, "maxChars": 20, "prompt": "地域包括ケア連携が破綻する背景として、外部パートナーである「提携介護事業者」に起因する事業リスクを述べよ。", "model": "連携が停滞しサービス提供が遅れるリスク", "commentary": "具体的な人手不足の原因を長々と書かせる罠。語尾を「〜リスク」に揃えられるかも問われている。", "grading": {"elements": [{"points": 3, "strict": ["連携が停滞", "連携遅滞", "サービス提供が遅れる", "提供の遅延"], "lenient": ["遅滞", "遅れ", "停滞", "不足", "滞る"]}], "suffixBonus": {"points": 3, "suffix": "リスク"}, "lengthPenalty": 2}}, {"id": "2-1", "section": "設問2", "sub": "(1)", "type": "choice", "maxScore": 6, "prompt": "PHR基盤の開発において、分散型ID（DID）の基盤技術としてブロックチェーン（BC）システムを活用する理由はどれか。最も適切なものを一つ選べ。", "choices": {"ア": "患者が保有するスマートフォンの処理負荷を軽減するため", "イ": "データの真正性を維持しセキュアに共有できるようにするため", "ウ": "システム障害時のデータ復旧時間を最短にするため", "エ": "異なる医療機関間での紙カルテの郵送コストを削減するため"}, "correct": "イ", "commentary": "一般的な利便性（処理負荷軽減など）に惑わされない。BCの本質は改ざん耐性（真正性維持）と分散共有。"}, {"id": "2-2", "section": "設問2", "sub": "(2)", "type": "choice", "maxScore": 6, "prompt": "移行パターンを検討する際、P氏が「個別移行プログラム」を開発せず、システム標準の「一括移行ツール」を採用した場合に生じる最大の制約はどれか。最も適切なものを一つ選べ。", "choices": {"ア": "過去データが全て消去されてしまう", "イ": "移行期間中のネットワーク帯域が不足する", "ウ": "コード変換のようなデータの値を加工することができない", "エ": "月曜日の本稼働時に新システムの画面デザインが変更される"}, "correct": "ウ", "commentary": "移行時間やデザインなど直感的な要素に誘導される罠。標準ツールの本質的制約はマッピングが固定され値の加工（コード変換）ができない点。"}, {"id": "3-1", "section": "設問3", "sub": "(1)", "type": "desc", "maxScore": 6, "maxChars": 20, "prompt": "「ケアプラン自動最適化提案機能」がシステムとして安定して機能するために、前提条件となる創生会の「利用サービスにおける特徴（運用ルール）」を述べよ。※採点基準：要素1つで6点、他は不要", "model": "複数の事業者からサービスを得ていること", "commentary": "「患者数が多いこと」等の一般論をスルーさせ、業務固有の前提（複数事業者の存在）を答えさせる設問。部分点なしの一発判定のため、厳格/寛容の解釈が分かれやすい。", "grading": {"elements": [{"points": 6, "strict": ["複数の事業者", "複数事業者からサービス", "複数の事業者からサービス"], "lenient": ["複数", "多様な事業者", "多角的", "様々な事業者", "複数の関係者"]}], "allOrNothing": true, "lengthPenalty": 2}}, {"id": "3-2", "section": "設問3", "sub": "(2)", "type": "desc", "maxScore": 6, "maxChars": 20, "prompt": "既存の各システムに追加開発するAPI連携機能で、取り扱うデータはどのようなものか。", "model": "各部門が手作業で集計しているデータ", "commentary": "具体的な情報項目名（バイタル等）を書かせ、「どのようなもの」というメタな形式の設問であることをスルーさせる罠。", "grading": {"elements": [{"points": 3, "strict": ["各部門が手作業"], "lenient": ["手作業", "手動"]}, {"points": 3, "strict": ["集計しているデータ"], "lenient": ["集計", "登録データ"]}], "forbid": ["バイタル", "ADL", "リハビリ継続率", "病名", "カルテ情報"], "lengthPenalty": 2}}, {"id": "4-1", "section": "設問4", "sub": "(1)", "type": "select", "maxScore": 4, "prompt": "図中の「A：医療API」「B：訪問API」「C：介護API」の中から一つを選択せよ。", "options": ["A", "B", "C"], "commentary": "図と連携機能の結びつきを考えさせる設問。B・Cいずれも合理的な理由付けがあれば正答となり得る。"}, {"id": "4-2", "section": "設問4", "sub": "(2)", "type": "desc", "maxScore": 6, "maxChars": 20, "prompt": "選択したAPIが担当する役割が、現状の課題をどのように解決するか。", "model": "手作業による報告の精度不均一を解消する", "commentary": "図と連携機能の結びつきを問う設問。コアは手作業報告の精度不均一（時間遅延）の解消。", "grading": {"elements": [{"points": 3, "strict": ["手作業による報告"], "lenient": ["手作業", "手動報告"]}, {"points": 3, "strict": ["精度の不均一", "精度不均一の解消", "精度のばらつき"], "lenient": ["精度", "自動化", "ばらつき"]}], "lengthPenalty": 2}}]}], "attempts": []}</script>
+<div id="toast" class="toast"></div>
+
+<script>
+const CATS = {
+  ST:{name:"ITストラテジスト", color:"#2563eb"},
+  AU:{name:"システム監査技術者", color:"#7c3aed"},
+  PM:{name:"プロジェクトマネージャ", color:"#dc2626"},
+  SC:{name:"情報処理安全確保支援士", color:"#0891b2"},
+  NW:{name:"ネットワークスペシャリスト", color:"#16a085"},
+  AP:{name:"応用情報技術者", color:"#d97706"}
+};
+const CAT_ORDER = ["ST","AU","PM","SC","NW","AP"];
+
+let STATE = JSON.parse(document.getElementById('state-data').textContent);
+STATE.questions = STATE.questions || [];
+STATE.attempts = STATE.attempts || [];
+
+let ui = { tab:'practice', practiceCat:'ST', practiceQ: STATE.questions[0]?.id || null,
+           dashCat:'ST', formAnswers:{}, formSel:{}, search:'' };
+
+function $(id){ return document.getElementById(id); }
+function esc(s){ return (s==null?'':String(s)).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function charLen(s){ return [...(s||'')].length; }
+
+function showToast(msg){
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2600);
+}
+
+/* ---------- grading engine ---------- */
+function gradeChoice(item, ans){
+  const score = (ans && ans === item.correct) ? item.maxScore : 0;
+  return { type:'choice', score, ans: ans||null };
+}
+function gradeSelect(item, ans){
+  const score = ans ? item.maxScore : 0;
+  return { type:'select', score, ans: ans||null };
+}
+function scoreDescMode(text, g, mode){
+  let s = 0;
+  if (g.allOrNothing){
+    const hit = g.elements[0][mode].some(k=>text.includes(k));
+    s = hit ? g.elements[0].points : 0;
+  } else {
+    g.elements.forEach(el=>{
+      if (el[mode].some(k=>text.includes(k))) s += el.points;
+    });
+  }
+  if (g.suffixBonus && text.endsWith(g.suffixBonus.suffix)) s += g.suffixBonus.points;
+  return s;
+}
+function gradeDesc(item, ans){
+  const text = (ans||'').trim();
+  const g = item.grading;
+  const forbidHit = (g.forbid||[]).some(k=>text.includes(k));
+  let strict = forbidHit ? 0 : scoreDescMode(text, g, 'strict');
+  let lenient = forbidHit ? 0 : scoreDescMode(text, g, 'lenient');
+  const overLength = charLen(text) > item.maxChars;
+  if (overLength){
+    strict = Math.max(0, strict - (g.lengthPenalty||0));
+    lenient = Math.max(0, lenient - (g.lengthPenalty||0));
+  }
+  strict = Math.min(strict, item.maxScore);
+  lenient = Math.min(lenient, item.maxScore);
+  const ambiguous = strict !== lenient;
+  const score = ambiguous ? Math.round((strict+lenient)/2) : strict;
+  return { type:'desc', score, strict, lenient, ambiguous, forbidHit, overLength, ans: text };
+}
+function gradeItem(item, ans){
+  if (item.type === 'choice') return gradeChoice(item, ans);
+  if (item.type === 'select') return gradeSelect(item, ans);
+  return gradeDesc(item, ans);
+}
+function feedbackFor(item, r){
+  const lines = [];
+  if (item.type === 'choice'){
+    lines.push(`解答: ${esc(r.ans||'(未選択)')} / 正解: ${esc(item.correct)} → ${r.score>0?'正解':'不正解'}`);
+  } else if (item.type === 'select'){
+    lines.push(`選択: ${esc(r.ans||'(未選択)')}`);
+  } else {
+    lines.push(`解答: 「${esc(r.ans||'(空欄)')}」`);
+    lines.push(`模範解答例: 「${esc(item.model)}」`);
+    if (r.forbidHit) lines.push(`具体的な情報項目名を記述したため0点としています（メタな視点で記述する設問です）。`);
+    if (r.ambiguous) lines.push(`<span class="ambig">採点基準に幅があったため、厳格採点(${r.strict}点)と寛容採点(${r.lenient}点)の平均で ${r.score}点 としました。</span>`);
+    if (r.overLength) lines.push(`${item.maxChars}文字を超えているため減点しています。`);
+  }
+  return lines.join('<br>');
+}
+
+/* ---------- persistence ---------- */
+async function persist(toastMsg){
+  $('state-data').textContent = JSON.stringify(STATE);
+  render();
+  try{
+    const artifact = await claude.use('artifact');
+    if (!artifact){ showToast('保存機能が利用できないビューです（変更はこの画面内のみ有効）'); return; }
+    const html = '<!doctype html>\n' + document.documentElement.outerHTML;
+    await artifact.publish(html);
+    showToast(toastMsg || '保存しました');
+  }catch(e){
+    showToast('保存に失敗しました: ' + e.message);
+  }
+}
+
+/* ---------- practice tab ---------- */
+function renderPractice(){
+  const chips = CAT_ORDER.map(c=>{
+    const count = STATE.questions.filter(q=>q.category===c).length;
+    return `<span class="chip ${ui.practiceCat===c?'active':''}" data-cat="${c}">${c} ${CATS[c].name} (${count})</span>`;
+  }).join('');
+  const qs = STATE.questions.filter(q=>q.category===ui.practiceCat);
+  let qlist = qs.length ? qs.map(q=>{
+    const attemptsN = STATE.attempts.filter(a=>a.questionId===q.id).length;
+    return `<div class="qlist-item" data-qid="${q.id}"><div><b>${esc(q.title)}</b><small>${esc(q.source||'')}｜登録日:${esc(q.registeredAt||'')}</small></div><span class="badge">${attemptsN}回挑戦</span></div>`;
+  }).join('') : `<div class="empty">この区分の登録問題はまだありません。下の「新しい問題を登録」から追加できます。</div>`;
+
+  let formHtml = '';
+  const q = qs.find(x=>x.id===ui.practiceQ) || qs[0];
+  if (q){
+    formHtml = `<div class="card" id="qform">
+      <h3>${esc(q.title)} <span class="badge">${q.category}</span></h3>
+      <details><summary style="cursor:pointer;color:var(--muted);font-size:.85em;">本文を表示</summary>
+        <div class="passage">${esc(q.passage)}</div>
+        ${q.diagramNote ? `<div class="diagram">${esc(q.diagramNote)}</div>` : ''}
+      </details>
+      <div style="margin-top:14px;">` +
+      q.items.map(item=>renderItemInput(q,item)).join('') +
+      `</div>
+      <div style="text-align:center;margin-top:16px;">
+        <button class="btn" id="submitBtn">解答を提出して採点する</button>
+      </div>
+      <div id="resultArea"></div>
+    </div>`;
+  }
+
+  $('app').innerHTML = `
+    <h1>午後試験トラッカー</h1>
+    <div class="sub">区分ごとに問題を解き、記述式は厳格/寛容の二重採点で判定します。データはこのアカウントに蓄積されます。</div>
+    ${renderTabs()}
+    <div class="chips">${chips}</div>
+    <div class="card"><h3 style="margin-top:0;">問題一覧</h3>${qlist}</div>
+    ${formHtml}
+    <div class="card"><h3 style="margin-top:0;">新しい問題を登録</h3>${renderRegisterForm()}</div>
+  `;
+  wirePractice();
+}
+
+function renderItemInput(q, item){
+  const key = item.id;
+  const saved = ui.formAnswers[key] ?? '';
+  if (item.type === 'choice'){
+    const rows = Object.entries(item.choices).map(([k,v])=>`
+      <label><input type="radio" name="f_${key}" value="${k}" ${ui.formSel[key]===k?'checked':''}> ${k}．${esc(v)}</label>`).join('');
+    return `<div class="item-block"><div class="item-head"><b>${item.section}${item.sub} <span class="badge">${item.maxScore}点</span></b></div>
+      <div class="muted" style="font-size:.88em;margin-bottom:6px;">${esc(item.prompt)}</div>
+      <div class="choice-row">${rows}</div></div>`;
+  }
+  if (item.type === 'select'){
+    const btns = item.options.map(o=>`<button type="button" class="selopt ${ui.formSel[key]===o?'sel':''}" data-key="${key}" data-val="${o}">${o}</button>`).join('');
+    return `<div class="item-block"><div class="item-head"><b>${item.section}${item.sub} <span class="badge">${item.maxScore}点</span></b></div>
+      <div class="muted" style="font-size:.88em;margin-bottom:6px;">${esc(item.prompt)}</div>
+      <div class="select-row">${btns}</div></div>`;
+  }
+  return `<div class="item-block"><div class="item-head"><b>${item.section}${item.sub} <span class="badge">${item.maxScore}点</span></b></div>
+    <div class="muted" style="font-size:.88em;margin-bottom:6px;">${esc(item.prompt)}</div>
+    <input type="text" class="ans-input" data-key="${key}" data-max="${item.maxChars}" value="${esc(saved)}" placeholder="${item.maxChars}文字以内で記述">
+    <span class="charlen" id="len_${key}"></span></div>`;
+}
+
+function renderRegisterForm(){
+  return `<div class="reg-help">JSON形式で問題データを貼り付けて登録できます（items[].grading に strict/lenient のキーワードを持つ記述問題は自動で二重採点されます）。チャットでClaudeに新しい過去問を渡せば、この形式に変換してここに登録もできます。</div>
+    <textarea id="regJson" placeholder='{"id":"NW-2026-001","category":"NW","title":"...","passage":"...","items":[...]}'></textarea>
+    <div style="text-align:right;margin-top:8px;"><button class="btn secondary" id="regBtn">登録する</button></div>`;
+}
+
+function renderTabs(){
+  const tabs = [['practice','演習'],['dashboard','記録・チャート'],['search','フィードバック検索']];
+  return `<div class="tabs">${tabs.map(([k,l])=>`<button class="tab-btn ${ui.tab===k?'active':''}" data-tab="${k}">${l}</button>`).join('')}</div>`;
+}
+
+function wirePractice(){
+  document.querySelectorAll('.chip[data-cat]').forEach(el=>el.onclick = ()=>{
+    ui.practiceCat = el.dataset.cat; ui.practiceQ = null; ui.formAnswers={}; ui.formSel={}; render();
+  });
+  document.querySelectorAll('.qlist-item[data-qid]').forEach(el=>el.onclick = ()=>{
+    ui.practiceQ = el.dataset.qid; ui.formAnswers={}; ui.formSel={}; render();
+  });
+  document.querySelectorAll('.ans-input').forEach(el=>{
+    el.oninput = ()=>{
+      ui.formAnswers[el.dataset.key] = el.value;
+      const max = +el.dataset.max, len = charLen(el.value);
+      const lenEl = $('len_'+el.dataset.key);
+      if (lenEl){
+        lenEl.textContent = len>max ? `⚠️ ${len}文字（${max}文字超過）` : `残り${max-len}文字`;
+        lenEl.classList.toggle('over', len>max);
+      }
+    };
+    el.dispatchEvent(new Event('input'));
+  });
+  document.querySelectorAll('input[type=radio][name^="f_"]').forEach(el=>{
+    el.onchange = ()=>{ ui.formSel[el.name.slice(2)] = el.value; };
+  });
+  document.querySelectorAll('.selopt').forEach(el=>{
+    el.onclick = ()=>{ ui.formSel[el.dataset.key] = el.dataset.val; render(); };
+  });
+  const submitBtn = $('submitBtn');
+  if (submitBtn) submitBtn.onclick = onSubmit;
+  const regBtn = $('regBtn');
+  if (regBtn) regBtn.onclick = onRegister;
+}
+
+function onSubmit(){
+  const qs = STATE.questions.filter(q=>q.category===ui.practiceCat);
+  const q = qs.find(x=>x.id===ui.practiceQ) || qs[0];
+  if (!q) return;
+  const results = {};
+  let total = 0, maxTotal = 0;
+  q.items.forEach(item=>{
+    const ans = item.type==='desc' ? (ui.formAnswers[item.id]||'') : (ui.formSel[item.id]||'');
+    const r = gradeItem(item, ans);
+    results[item.id] = r;
+    total += r.score; maxTotal += item.maxScore;
+  });
+  const pct = maxTotal ? Math.round(total/maxTotal*1000)/10 : 0;
+  let grade = 'D';
+  if (pct >= 82.6) grade = 'A (優秀・合格圏内)';
+  else if (pct >= 60.9) grade = 'B (準合格圏内・記述要調整)';
+  else if (pct >= 39) grade = 'C (要復習)';
+
+  const attempt = {
+    attemptId: 'a_' + Date.now() + '_' + Math.random().toString(36).slice(2,7),
+    questionId: q.id, category: q.category, questionTitle: q.title,
+    submittedAt: new Date().toISOString(),
+    results, total, maxTotal, pct, grade
+  };
+  STATE.attempts.push(attempt);
+
+  const area = $('resultArea');
+  area.innerHTML = `<div class="result-card">
+    <div class="score-total">得点: ${total} / ${maxTotal}点（${pct}%）　判定: ${grade}</div>
+    ${q.items.map(item=>{
+      const r = results[item.id];
+      return `<div class="feedback-line"><b>${item.section}${item.sub}</b>（${r.score}/${item.maxScore}点）<br>${feedbackFor(item,r)}<br><span class="tag">出題意図: ${esc(item.commentary||'')}</span></div>`;
+    }).join('<hr style="border:none;border-top:1px dashed var(--border);margin:8px 0;">')}
+  </div>`;
+  persist('採点結果を保存しました');
+}
+
+function onRegister(){
+  const raw = $('regJson').value.trim();
+  if (!raw) return;
+  let q;
+  try{ q = JSON.parse(raw); }catch(e){ showToast('JSONの形式が正しくありません: ' + e.message); return; }
+  if (!q.id || !q.category || !q.title || !Array.isArray(q.items)){
+    showToast('id / category / title / items は必須です'); return;
+  }
+  if (!CATS[q.category]){ showToast('categoryは ST/AU/PM/SC/NW/AP のいずれかにしてください'); return; }
+  q.registeredAt = q.registeredAt || new Date().toISOString().slice(0,10);
+  STATE.questions.push(q);
+  ui.practiceCat = q.category; ui.practiceQ = q.id;
+  persist('新しい問題を登録しました');
+}
+
+/* ---------- dashboard tab ---------- */
+function renderDashboard(){
+  const chips = CAT_ORDER.map(c=>`<span class="chip ${ui.dashCat===c?'active':''}" data-cat="${c}">${c} ${CATS[c].name}</span>`).join('');
+  const attempts = STATE.attempts.filter(a=>a.category===ui.dashCat).sort((a,b)=>a.submittedAt.localeCompare(b.submittedAt));
+  const n = attempts.length;
+  const avg = n ? Math.round(attempts.reduce((s,a)=>s+a.pct,0)/n*10)/10 : 0;
+  const latest = n ? attempts[n-1].pct : 0;
+  const ambigCount = attempts.reduce((s,a)=>s+Object.values(a.results).filter(r=>r.ambiguous).length, 0);
+
+  let chart = `<div class="empty">まだこの区分の記録がありません。演習タブから解いてみましょう。</div>`;
+  if (n){
+    const w=680,h=160,pad=24;
+    const pts = attempts.map((a,i)=>{
+      const x = n===1 ? w/2 : pad + i*(w-2*pad)/(n-1);
+      const y = pad + (100-a.pct)/100*(h-2*pad);
+      return [x,y,a];
+    });
+    const path = pts.map((p,i)=>(i===0?'M':'L')+p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
+    const dots = pts.map(p=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="4" fill="${CATS[ui.dashCat].color}"><title>${esc(p[2].submittedAt.slice(0,10))} ${p[2].pct}%</title></circle>`).join('');
+    chart = `<svg class="chart" viewBox="0 0 ${w} ${h}">
+      <line x1="${pad}" y1="${pad}" x2="${pad}" y2="${h-pad}" stroke="var(--border)"/>
+      <line x1="${pad}" y1="${h-pad}" x2="${w-pad}" y2="${h-pad}" stroke="var(--border)"/>
+      <path d="${path}" fill="none" stroke="${CATS[ui.dashCat].color}" stroke-width="2"/>
+      ${dots}
+    </svg>`;
+  }
+
+  const rows = attempts.slice().reverse().map(a=>`<tr>
+    <td>${esc(a.submittedAt.slice(0,10))}</td><td>${esc(a.questionTitle)}</td>
+    <td>${a.total}/${a.maxTotal}（${a.pct}%）</td><td>${esc(a.grade)}</td></tr>`).join('');
+  const table = n ? `<table><thead><tr><th>日付</th><th>問題</th><th>得点</th><th>判定</th></tr></thead><tbody>${rows}</tbody></table>` : '';
+
+  $('app').innerHTML = `
+    <h1>午後試験トラッカー</h1>
+    <div class="sub">区分ごとの得点推移。あなたのアカウントに紐づいて蓄積されます。</div>
+    ${renderTabs()}
+    <div class="chips">${chips}</div>
+    <div class="card">
+      <div class="stat-row">
+        <div class="stat-tile"><b>${n}</b><span>挑戦回数</span></div>
+        <div class="stat-tile"><b>${avg}%</b><span>平均得点率</span></div>
+        <div class="stat-tile"><b>${latest}%</b><span>直近得点率</span></div>
+        <div class="stat-tile"><b>${ambigCount}</b><span>二重採点で判定した設問数</span></div>
+      </div>
+      ${chart}
+    </div>
+    <div class="card"><h3 style="margin-top:0;">履歴</h3>${table || '<div class="empty">記録なし</div>'}</div>
+  `;
+  document.querySelectorAll('.chip[data-cat]').forEach(el=>el.onclick=()=>{ ui.dashCat = el.dataset.cat; render(); });
+  wireTabs();
+}
+
+/* ---------- search tab ---------- */
+function renderSearch(){
+  const q = ui.search.trim().toLowerCase();
+  let hits = [];
+  STATE.attempts.forEach(a=>{
+    const question = STATE.questions.find(x=>x.id===a.questionId);
+    Object.entries(a.results).forEach(([itemId,r])=>{
+      const item = question ? question.items.find(i=>i.id===itemId) : null;
+      const haystack = [item?.prompt, item?.model, r.ans, item?.commentary].filter(Boolean).join(' ').toLowerCase();
+      if (!q || haystack.includes(q)){
+        hits.push({a, item, itemId, r});
+      }
+    });
+  });
+  hits.sort((x,y)=>y.a.submittedAt.localeCompare(x.a.submittedAt));
+  const list = hits.length ? hits.map(h=>`<div class="feedback-line" style="border-bottom:1px solid var(--border);padding-bottom:8px;margin-bottom:8px;">
+      <span class="badge">${h.a.category}</span> ${esc(h.a.submittedAt.slice(0,10))}｜${esc(h.a.questionTitle)}｜<b>${h.item?h.item.section+h.item.sub:h.itemId}</b>（${h.r.score}/${h.item?h.item.maxScore:'-'}点）<br>
+      ${feedbackFor(h.item||{type:h.r.type,correct:h.r.ans}, h.r)}
+    </div>`).join('') : `<div class="empty">該当する記録がありません。</div>`;
+
+  $('app').innerHTML = `
+    <h1>午後試験トラッカー</h1>
+    <div class="sub">過去の解答・フィードバックをキーワードで横断検索します（簡易キーワード検索。埋め込みベクトル検索ではありません）。</div>
+    ${renderTabs()}
+    <div class="card"><input type="text" id="searchInput" placeholder="キーワードを入力（例: リスク, 手作業, ブロックチェーン）" value="${esc(ui.search)}"></div>
+    <div class="card">${list}</div>
+  `;
+  $('searchInput').oninput = (e)=>{ ui.search = e.target.value; renderSearch(); };
+  $('searchInput').focus();
+  wireTabs();
+}
+
+/* ---------- shell ---------- */
+function wireTabs(){
+  document.querySelectorAll('.tab-btn[data-tab]').forEach(el=>el.onclick = ()=>{ ui.tab = el.dataset.tab; render(); });
+}
+function render(){
+  if (ui.tab === 'practice') renderPractice();
+  else if (ui.tab === 'dashboard') renderDashboard();
+  else renderSearch();
+  wireTabs();
+}
+render();
+</script>
