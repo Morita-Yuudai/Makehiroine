@@ -1,0 +1,244 @@
+:root {
+  --bg: #0b0c14;
+  --panel: #14162224;
+  --text: #f2f2f8;
+  --accent: #ff6fa5;
+  --sig-4-4: #57c7ff;
+  --sig-3-4: #ffce54;
+  --sig-6-8: #a78bfa;
+  --sig-10-8: #ff6b6b;
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(circle at 50% 20%, #1a1c2c 0%, #0b0c14 70%);
+  color: var(--text);
+  font-family: "Hiragino Sans", "Yu Gothic", system-ui, -apple-system, sans-serif;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+#app {
+  width: 100%;
+  height: 100%;
+  position: relative;
+}
+
+.screen {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  padding: 24px;
+  text-align: center;
+}
+
+.title {
+  font-size: clamp(28px, 5vw, 48px);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  background: linear-gradient(90deg, #ff6fa5, #57c7ff);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  margin: 0;
+}
+
+.subtitle {
+  color: #b8bacb;
+  font-size: 14px;
+  margin: -12px 0 8px;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: center;
+  max-width: 640px;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: #ffffff0d;
+  border: 1px solid #ffffff1a;
+  font-size: 13px;
+}
+
+.legend-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+}
+
+.btn {
+  appearance: none;
+  border: none;
+  cursor: pointer;
+  padding: 14px 36px;
+  font-size: 18px;
+  font-weight: 700;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #ff6fa5, #ff9f6f);
+  color: #1a0b12;
+  box-shadow: 0 8px 24px #ff6fa555;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 30px #ff6fa577;
+}
+
+.btn:active {
+  transform: translateY(0);
+}
+
+.btn.secondary {
+  background: #ffffff14;
+  color: var(--text);
+  box-shadow: none;
+  border: 1px solid #ffffff2a;
+}
+
+#game-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: none;
+  touch-action: none;
+}
+
+.hud {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 16px 22px;
+  pointer-events: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.hud-block {
+  background: #0a0b1299;
+  border: 1px solid #ffffff1a;
+  border-radius: 14px;
+  padding: 10px 16px;
+  backdrop-filter: blur(6px);
+}
+
+.hud-score {
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+}
+
+.hud-combo {
+  font-size: 15px;
+  color: #b8bacb;
+  margin-top: 2px;
+}
+
+.hud-sig {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.sig-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 16px;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.sig-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.hud-bpm {
+  font-size: 12px;
+  color: #b8bacb;
+}
+
+.judge-banner {
+  position: absolute;
+  left: 50%;
+  bottom: 22%;
+  transform: translate(-50%, 0);
+  font-size: 22px;
+  font-weight: 800;
+  opacity: 0;
+  pointer-events: none;
+  text-shadow: 0 2px 12px #000a;
+}
+
+.progress-track {
+  position: absolute;
+  left: 22px;
+  right: 22px;
+  bottom: 16px;
+  height: 6px;
+  border-radius: 999px;
+  background: #ffffff1a;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #57c7ff, #ff6fa5);
+}
+
+.result-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(140px, 1fr));
+  gap: 10px 24px;
+  background: #ffffff0d;
+  border: 1px solid #ffffff1a;
+  border-radius: 16px;
+  padding: 22px 28px;
+  font-size: 15px;
+  text-align: left;
+}
+
+.result-stats .label {
+  color: #9294a8;
+}
+
+.result-stats .value {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.hidden {
+  display: none !important;
+}
